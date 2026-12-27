@@ -6,6 +6,7 @@ Use a current stable Rust toolchain with Git, rustfmt and Clippy. Run from the c
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+cargo run --locked -- list
 cargo run --locked -- test --jobs 2
 cargo run --locked -- budget
 cargo run --locked -- validate clairen --saved characters/clairen/readbacks/attacks.json
@@ -26,7 +27,7 @@ WFactory currently needs Unix process APIs. Linux and macOS have the full factor
 
 ### Operator checks
 
-On Linux or macOS, try the following from a Git checkout.
+Run these commands from a Git checkout on Linux or macOS. On Linux, `run-check` starts jobs through the systemd user manager. If a container or SSH session has no user bus, use the [Cargo commands above](#working-on-hitshop) to run the checks directly.
 
 ```sh
 hitshop describe
