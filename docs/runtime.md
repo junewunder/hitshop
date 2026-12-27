@@ -15,7 +15,13 @@ lead = 120
 
 Start a playtest, then run `uv run hitshop capture characters/spring/cases/jab.toml`. Without a GUI launcher the command stops and prints a script path. Use the editor's Execute Python Script action to run that file on the same machine. Play the move yourself. Once it finishes, run the printed `hitshop finish` command with `uv run` in front. On Wine, use a launcher that translates host paths.
 
-This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing and hitpause. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. A gap blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use a custom runner for repeatable inputs or fields beyond those listed. This path still needs testing in a live GUI session.
+This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing, hitpause, shield, hurtbox state, window, clip name and clip position. State and attack codes are strings. Clip position is the entity’s animation time in seconds multiplied by 60. It can be fractional. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. A gap blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use a custom runner for repeatable inputs or fields beyond those listed. Local smoke tests captured 60 consecutive ticks with one player and 24 with two players in a fixed-step editor.
+
+## Export inputs for TASMaster
+
+Run `uv run hitshop inputs characters/spring/cases/duel.toml P1_PALETTE P2_PALETTE` with the palette asset names from your project in player order. The command writes a version 1 `.tas.json` file under `out/inputs`. Load it through the Mod Kit’s TASMaster tab. The first case frame maps to TAS frame 120 by default. Pass `--start` to change it.
+
+Each player needs at least one input. Supported buttons are attack, special, strong, grab, jump, parry and shield. A stick is a pair of controller values from −1 to 1. For simultaneous buttons, put them on one row. Overlapping holds on the same controller are refused. This export has unit tests but hasn't been played through the TASMaster UI. Verify your controller mapping and capture origin before comparing the result with a case.
 
 ## Automated capture
 
@@ -30,7 +36,7 @@ Set `runtime = ["/absolute/path/to/runner"]` in `.local/config.toml`. Hitshop ap
 
 Use `uv run hitshop sweep spring` for all of Spring's cases. Without a runner or configured observer, live commands report a blocker. Recorded replays cannot satisfy a live run. Hitshop serializes Kit access with a lock under the Kit's Saved folder. Only cooperating Hitshop jobs respect the lock.
 
-## Isolated GPU preview (experimental)
+## Isolated effects (experimental)
 
 For an effect you authored, add an effect TOML under your character's `effects/` folder. Use this only for a system you have verified uses GPU simulation throughout. Advancing CPU emitters through this API can crash the editor. Save your work first.
 
@@ -43,7 +49,19 @@ mode = "any"
 min_pixels = 8
 ```
 
-Run `uv run hitshop isolate characters/spring/effects/spark.toml` and follow the manual editor steps above. The script uses a temporary orthographic camera and a show-only actor list. It advances a fresh emitter by N+1 ticks for age N. These ages start at zero, separate from input-relative move frames. A rendering editor is required. Some systems need warmup or an extra render tick. Check against known visible and blank controls before treating a dark capture as a failure. The offline PNG judge and the synthetic spark example work without this integration.
+Run `uv run hitshop isolate characters/spring/effects/spark.toml` and follow the manual editor steps above. The script uses a temporary orthographic camera and a show-only actor list. It discards a warmup instance, advances a fresh emitter by N+1 ticks for age N and waits for render ticks before reading the pixels. These ages start at zero, separate from input-relative move frames. A rendering editor is required. Some systems need warmup or an extra render tick. Check against known visible and blank controls before treating a dark capture as a failure. The offline PNG judge and the synthetic spark example work without this integration.
+
+For baked effects, use `mesh` and `animation` instead of `system` and `gpu`. Supply asset paths for a skeletal mesh and a clip on the same skeleton. Hitshop samples the clip at N/60 seconds. Adjust `width_cm` to keep the effect in view. For example, this rule expects a dark frame 70 and a visible frame 71.
+
+```toml
+mesh = "/Game/ModContent/123/UnrealAssets/SK_Pulse"
+animation = "/Game/ModContent/123/UnrealAssets/AN_Pulse"
+frames = [71, 72, 73]
+mode = "onset"
+width_cm = 500
+```
+
+The editor works asynchronously. For a manual run, wait for `isolate.json` or `error.txt` in the run directory before running `finish`. A GUI launcher can return as soon as the script registers its callback.
 
 ## Launcher contract
 

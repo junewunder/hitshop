@@ -25,7 +25,7 @@ You can keep your existing Workshop project where it is. Compare two PNG folders
 | Record a live move or bring your own test runner | [Runtime adapters](docs/runtime.md) |
 | Run checks from an agent or contribute code | [WFactory and development](docs/development.md) |
 
-**Early release.** The offline tools work on their own. The Blender and Mod Kit checks have been exercised on a local Linux installation with a custom editor launcher. The interactive Play in Editor recorder and GPU Niagara preview are experimental. Automated input playback needs a project-specific runner. Hitshop never publishes a mod.
+**Early release.** The offline tools work on their own. The Blender and Mod Kit checks have been exercised on a local Linux installation with a custom editor launcher. Tests also covered live Play in Editor observation, isolated GPU Niagara captures and baked effect frames on that setup. These integrations are experimental. You can export TASMaster scripts for manual playback. Unattended input playback needs a project-specific runner. Hitshop never publishes a mod.
 
 Hitshop was built with AI assistance. All features can be used without an AI account, model or API key. The optional agent interface uses [WFactory](https://github.com/junewunder/wfactory). The inspector has no server or telemetry. Reports can contain your images and traces, so check what you share.
 

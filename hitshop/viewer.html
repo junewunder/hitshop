@@ -29,7 +29,7 @@ dialog::backdrop{background:#080a0ed9}dialog label{display:block;margin:20px 0}d
 </dialog>
 <div class="bar"><div><h1></h1><small id="info"></small></div><nav><button class="active">Compare</button><button>Overlay</button><button>Difference</button><button id="layer">Isolated effect</button></nav></div>
 <div id="views"></div>
-<div class="controls"><button id="prev" aria-label="Previous frame">←</button><button class="primary" id="play">Play</button><button id="next" aria-label="Next frame">→</button><output></output><input id="seek" type="range" min="0" value="0" aria-label="Frame"><select aria-label="Playback speed"><option>6 fps</option><option selected>12 fps</option><option>30 fps</option><option>60 fps</option></select><button id="miss">First failure</button><button id="jump">First change</button></div>
+<div class="controls"><button id="prev" aria-label="Previous frame">←</button><button class="primary" id="play">Play</button><button id="next" aria-label="Next frame">→</button><output></output><input id="seek" type="range" min="0" value="0" aria-label="Frame"><select aria-label="Playback speed"><option>6 fps</option><option selected>12 fps</option><option>30 fps</option><option>60 fps</option></select><button id="boxes" aria-pressed="false">Hitboxes</button><button id="miss">First failure</button><button id="jump">First change</button></div>
 <div id="rail"></div><dl></dl><p id="note"></p><small>← → Step &nbsp; / &nbsp; Space Play &nbsp; / &nbsp; Orange marks changed frames</small>
 </main>
 <script>
@@ -42,6 +42,11 @@ $('nav button').classList.add('active')
 $('#play').textContent='Play'
 let i=0,mode=data.single?4:0,timer
 $('#layer').hidden=!data.layer
+let boxes=false
+$('#boxes').hidden=!rows.some(r=>Array.isArray(r.sample?.hitboxes))
+$('#boxes').classList.remove('active')
+$('#boxes').setAttribute('aria-pressed','false')
+$('#boxes').onclick=()=>{boxes=!boxes;$('#boxes').classList.toggle('active',boxes);$('#boxes').setAttribute('aria-pressed',String(boxes));go(i)}
 $('nav').hidden=!!data.single
 $('#jump').hidden=!!data.single
 const miss=rows.findIndex(r=>data.verdict?.failures?.some(v=>v.frame===r.frame))
@@ -66,11 +71,24 @@ function go(j){
  const fig=make('figure'),cap=make('figcaption',mode===4?'Isolated effect':mode===1?'Overlay · 50%':['Reference','Candidate','Absolute difference','Isolated effect'][k]),stage=make('div')
  stage.className='stage';cap.append(make('small',k===2?r.changed+' px':'F '+r.frame))
  for(const a of mode===1?[0,1]:[k]){const im=make('img');im.alt=cap.textContent;im.src=data.assets[i][a];if(a!==k)im.className='over';stage.append(im)}
+ if(boxes&&(k===1||mode===1)&&Array.isArray(r.sample?.hitboxes)){
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg')
+ svg.setAttribute('viewBox','0 0 '+data.size.join(' '))
+ svg.setAttribute('width','100%');svg.setAttribute('height','100%');svg.style.position='absolute';svg.style.inset=0
+ for(const box of r.sample.hitboxes){
+ if(!box||![box.x,box.y,box.radius].every(Number.isFinite)||box.radius<=0)continue
+ const c=document.createElementNS(ns,'circle')
+ for(const [key,v] of Object.entries({cx:box.x,cy:box.y,r:box.radius,stroke:'#ff6655',fill:'#ff553344','stroke-width':1.5}))c.setAttribute(key,v)
+ svg.append(c)
+ }
+ stage.append(svg)
+ }
  fig.append(cap,stage);$('#views').append(fig)
  }
  $('dl').replaceChildren()
  for(const [key,value] of Object.entries({'Changed px':r.changed,'Bounds':r.bounds||'—',...(r.sample||{Samples:'Image only'})})){
- const el=make('div');el.append(make('dt',key.replaceAll('_',' ')),make('dd',typeof value==='object'?JSON.stringify(value):value));$('dl').append(el)
+ if(key==='hitboxes')continue;const el=make('div');el.append(make('dt',key.replaceAll('_',' ')),make('dd',typeof value==='object'?JSON.stringify(value):value));$('dl').append(el)
  }
  const fail=data.verdict?.failures?.find(v=>v.frame===r.frame)
  $('#note').textContent=fail?fail.field+' expected '+fail.expected+', observed '+fail.observed:data.verdict?(data.single?'Visibility · ':data.verdict.mode==='live'?'Live capture · ':'Recorded case · ')+data.verdict.status:''

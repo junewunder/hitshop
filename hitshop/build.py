@@ -56,19 +56,18 @@ def editor(folder, mode):
     with exclusive(root / "Project/Saved/Hitshop"):
         if runner:
             run([*runner, str(script.resolve()), str(folder.resolve())], folder, mode)
-            if mode == "observe":
-                deadline = (
-                    time.monotonic()
-                    + 30
-                    + json.loads((folder / "request.json").read_text())["case"]["frames"] / 30
-                )
-                while not (folder / "capture.json").exists():
+            if mode in ("observe", "isolate"):
+                request = json.loads((folder / "request.json").read_text())
+                timeout = 60 + request["case"]["frames"] / 20 if mode == "observe" else 900
+                deadline = time.monotonic() + timeout
+                report = folder / ("capture.json" if mode == "observe" else "isolate.json")
+                while not report.exists():
                     if (folder / "error.txt").exists():
                         raise Blocked((folder / "error.txt").read_text())
                     if time.monotonic() > deadline:
-                        raise Blocked("PIE capture timed out")
+                        raise Blocked("Editor capture timed out")
                     time.sleep(0.1)
-                return json.loads((folder / "capture.json").read_text())
+                return json.loads(report.read_text())
         elif os.name == "nt" and mode in ("kit", "assets"):
             boot = folder / "boot.py"
             boot.write_text(

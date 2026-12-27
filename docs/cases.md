@@ -59,6 +59,8 @@ uv run hitshop compare before/ after/ --trace samples.json --layer isolated/ --o
 
 The trace and layer are optional. Use a separate take per facing. Match crop, lighting and projection before capturing. The viewer reports gaps and pairs frames by number without shifting, resizing or inferring the simulation tick. Add fields such as `sim_tick`, `clip_frame`, `pose`, `alpha`, `facing` and `capture` to see where a discrepancy first appears. Missing observations remain unknown.
 
+To show a candidate's collision area, include `"hitboxes": [{"x": 255, "y": 114, "radius": 36}]` in the sample for that frame. Use pixels measured from the top-left corner of the image. The **Hitboxes** button appears when a trace supplies that field. The overlay uses your coordinates and leaves the pixel comparison untouched.
+
 The output folder contains a portable HTML report, JSON with pixel counts and bounds, and contact sheets. The orange image shows the largest absolute channel change at each pixel. Bounds use an exclusive right and bottom edge. The CLI compares decoded RGBA, including color under transparent pixels. The browser file picker compares canvas pixels, which can discard hidden color. Use the CLI for repeatable measurements. The page holds the frames in memory, so split long high-resolution recordings by move.
 
 With FFmpeg installed, `uv run hitshop clip after/` writes a 60 Hz FFV1 MKV and checks every decoded byte against the ordered source frames. Supply consecutive frames.

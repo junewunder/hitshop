@@ -27,6 +27,7 @@ from .core import (
 from .history import changes
 from .images import compare, lossless, visibility
 from .quality import assets, budget, costs, drill
+from .tas import export as export_inputs
 
 
 def command_line():
@@ -56,6 +57,10 @@ def command_line():
         q.add_argument("--open", action="store_true")
     add("clip", "encode numbered PNGs and verify every frame").add_argument("images", type=Path)
     add("finish", "judge a manually returned editor capture").add_argument("folder", type=Path)
+    q = add("inputs", "save a TASMaster script for manual playback")
+    q.add_argument("path", type=Path)
+    q.add_argument("palettes", nargs="+")
+    q.add_argument("--start", type=int, default=120)
     add("new", "scaffold an empty character").add_argument("character")
     add("budget", "check declared article names and clip counts")
     add("cost", "summarize repeated timing samples").add_argument("path", type=Path)
@@ -191,6 +196,15 @@ def finish_effect(folder, name, path, rule):
                 folder / "images" / (raw.stem + ".png")
             )
     result = visibility(folder / "images", rule)
+    if (folder / "isolate.json").exists():
+        evidence = json.loads((folder / "isolate.json").read_text())
+        result["capture"] = evidence
+        if result["status"] == "fail" and not result["peak"]:
+            result["reason"] = (
+                "active but dark"
+                if any(evidence.get("active", {}).values())
+                else "no active component"
+            )
     compare(
         folder / "images",
         folder / "images",
@@ -209,6 +223,8 @@ def execute(a):
         return changes(a.base)
     if op == "clip":
         return lossless(a.images, output("clip"))
+    if op == "inputs":
+        return export_inputs(a.path, a.palettes, a.start)
     if op == "new":
         root = Path("characters") / slug(a.character)
         root.mkdir(parents=True)
@@ -297,8 +313,19 @@ def execute(a):
         rule = read(path)
         folder = output(name, path.stem)
         write(folder / "request.json", rule)
-        if not rule.get("gpu") or not rule.get("system"):
+        if rule.get("system") and rule.get("gpu") is not True:
             raise Blocked("Specify system and confirm gpu = true for GPU Niagara")
+        check(
+            bool(rule.get("system")) != bool(rule.get("mesh") and rule.get("animation")),
+            "Choose a GPU system or a mesh and animation",
+        )
+        check(
+            rule["frames"] == sorted(set(rule["frames"]))
+            and all(type(f) is int for f in rule["frames"]),
+            "ordered integer frames required",
+        )
+        if rule.get("mode") == "onset":
+            check(rule["frames"][0] > 0, "onset requires a preceding frame")
         check(0 <= rule["frames"][0] <= rule["frames"][-1] <= 600, "invalid preview range")
         editor(folder, "isolate")
         return finish_effect(folder, name, path, rule)

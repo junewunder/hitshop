@@ -256,3 +256,38 @@ assert json.loads((p/'request.json').read_text())['case']['frames']==2
         Image.new("RGB", (12, 12)).save(fx / "2.png")
         with self.assertRaisesRegex(ValueError, "isolated"):
             compare(self.a, self.b, self.out, layer=fx)
+
+    def test_tas_player_timing(self):
+        from hitshop.tas import script
+
+        data = script(
+            {
+                "input": [
+                    {"frame": 2, "buttons": ["attack"], "stick": [0.5, 0]},
+                    {"frame": 2, "player": 2, "buttons": ["shield"], "hold": 3},
+                ]
+            },
+            ["one", "two"],
+            120,
+        )
+        p1, p2 = data["players"]
+        self.assertEqual(p1["inputs"][0]["startFrame"], 121)
+        self.assertEqual(p1["inputs"][0]["buttons"], ["A"])
+        self.assertEqual(p2["inputs"][0]["leftTrigger"], 1.0)
+
+    def test_tas_missing_player_or_overlap(self):
+        from hitshop.tas import script
+
+        first = {"frame": 1, "buttons": ["attack"], "hold": 3}
+        for other in (dict(first, player=2), dict(first, frame=2)):
+            with self.assertRaises(ValueError):
+                script({"input": [first, other]}, ["one"], 120)
+
+    def test_gui_failure_reports_a_dark_active_component(self):
+        from hitshop.cli import finish_effect
+
+        write(self.out / "isolate.json", dict(active={"1": True}))
+        (self.out / "0001.rgb").write_bytes(bytes(256 * 256 * 3))
+        result = finish_effect(self.out, "rig", Path("spark.toml"), dict(frames=[1]))
+        self.assertEqual(result["reason"], "active but dark")
+        self.assertEqual(result["status"], "fail")

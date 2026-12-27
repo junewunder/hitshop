@@ -21,6 +21,10 @@ def start(folder):
         raise RuntimeError("Start Play in Editor first")
     server = max(sessions, key=world)
     players = [p for p in ue.ObjectIterator(ue.RivalsCharacterEntity) if world(p) == world(server)]
+    if not 1 <= len(config["players"]) <= 3 or len(set(config["players"])) != len(
+        config["players"]
+    ):
+        raise ValueError("Name one to three distinct players")
     chosen = []
     for label in config["players"]:
         matches = [
@@ -53,6 +57,13 @@ def start(folder):
                     props = dict(
                         state=str(value(player, "state")),
                         attack=str(value(player.get_editor_property("hit_data"), "attack")),
+                        shield=float(value(player, "shield_hp")),
+                        window=int(value(player, "window")),
+                        clip_frame=float(value(player, "animation_pos")) * 60,
+                        clip=value(player, "frame_start_animation")
+                        .export_text()
+                        .rsplit(".", 1)[-1],
+                        hurtbox=str(value(player, "global_hurtbox_state")),
                         grounded=bool(value(player, "grounded")),
                         facing=int(value(player, "facing_direction")),
                         x=pos.x,
@@ -66,7 +77,7 @@ def start(folder):
             if f >= request["case"]["frames"]:
                 ue.unregister_slate_post_tick_callback(handle)
                 (folder / "trace.json").write_text(json.dumps(buffer))
-                (folder / "capture.json").write_text(
+                (folder / "capture.tmp").write_text(
                     json.dumps(
                         dict(
                             adapter="manual-pie",
@@ -76,6 +87,7 @@ def start(folder):
                         )
                     )
                 )
+                (folder / "capture.tmp").replace(folder / "capture.json")
         except Exception as e:
             ue.unregister_slate_post_tick_callback(handle)
             (folder / "error.txt").write_text(str(e))
