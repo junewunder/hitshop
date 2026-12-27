@@ -1,9 +1,12 @@
-.venv/
 .wf/
 .local/
+/target/
 /out/
+*.blend[0-9]*
 __pycache__/
 *.pyc
+
+# Older checkouts
+.venv/
 *.egg-info/
 .ruff_cache/
-*.blend[0-9]*

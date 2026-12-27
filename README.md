@@ -4,29 +4,33 @@ Hitshop helps Rivals of Aether II Workshop creators see what changed in a move a
 
 ## Test a move
 
-The command line can save reports, check recorded gameplay against expectations you write, and export a rig from Blender. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands in a terminal.
+Install [Rust and Cargo](https://rustup.rs/) and Git. From a terminal, run
 
 ```sh
 git clone https://github.com/junewunder/hitshop.git
 cd hitshop
-uv run --locked hitshop new spring
+cargo run --locked -- new spring
 ```
 
-Add a [case and recorded trace](docs/cases.md) to your project, then run `uv run --locked hitshop test spring`.
+Add a [case and recorded trace](docs/cases.md) to your project, then run `cargo run --locked -- test spring`.
 
 ## Use it with your project
 
-You can keep your existing Workshop project where it is. Compare two PNG folders directly with `uv run hitshop compare before/ after/ --open`. For repeatable tests, fork this repository and run `uv run hitshop new my-rig` in your fork. Keep your character work there. You don't need to submit it upstream.
+Run `cargo install --locked --path .` for the shorter `hitshop` command used in the guides. You can also replace `hitshop` with `cargo run --locked --` in any example from the checkout root.
+
+- Compare two existing PNG folders with `hitshop compare before/ after/ --open`.
+- For repeatable tests, fork the repository, clone your fork and run `hitshop new my-rig`. Keep as many characters as you want in your fork. Your Workshop project can stay where it is.
+- Use `hitshop --help` to browse commands or `hitshop --json test my-rig` for all mismatches, hashes and surrounding samples.
 
 | Goal | Guide |
 | --- | --- |
 | Write move tests, compare captures or check a particle | [Cases and frame evidence](docs/cases.md) |
 | Share a rig, export FBX, check imports or inspect installed assets | [Blender and the Mod Kit](docs/build.md) |
-| Record a live move or bring your own test runner | [Runtime adapters](docs/runtime.md) |
-| Run checks from an agent or contribute code | [WFactory and development](docs/development.md) |
+| Record a live move, export TAS inputs or bring a runner | [Runtime adapters](docs/runtime.md) |
+| Change the toolkit, run checks or connect an MCP client | [WFactory and development](docs/development.md) |
 
-**Early release.** The offline tools work on their own. The Blender and Mod Kit checks have been exercised on a local Linux installation with a custom editor launcher. Tests also covered live Play in Editor observation, isolated GPU Niagara captures and baked effect frames on that setup. These integrations are experimental. You can export TASMaster scripts for manual playback. Unattended input playback needs a project-specific runner. Hitshop never publishes a mod.
+Hitshop is a Rust [WFactory](https://github.com/junewunder/wfactory) factory on Linux and macOS. Windows runs the same Workshop commands in Rust. No separate `wf` or Python installation, AI account, model or API key is needed. Blender and Unreal use their own embedded Python APIs for optional host operations.
 
-Hitshop was built with AI assistance. All features can be used without an AI account, model or API key. The optional agent interface uses [WFactory](https://github.com/junewunder/wfactory). The inspector has no server or telemetry. Reports can contain your images and traces, so check what you share.
+**Early release.** The editor integrations are experimental. Local testing used Blender and a Linux Mod Kit installation with a custom launcher. TASMaster export is for manual playback. Unattended input needs a project-specific runner. Hitshop never publishes a mod. Reports can contain images and traces, so check what you share.
 
-[MIT license](LICENSE) · Independent community project.
+Built with AI assistance. [MIT license](LICENSE) · Independent community project.

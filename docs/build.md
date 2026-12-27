@@ -22,7 +22,7 @@ cm = 0.1
 degrees = 1.0
 ```
 
-Run `uv run hitshop new spring`. Replace its `characters/spring/character.toml` with the following.
+Run `hitshop new spring`. Replace its `characters/spring/character.toml` with the following.
 
 ```toml
 id = "spring"
@@ -32,26 +32,29 @@ articles = []
 clips = 1
 ```
 
-Run `uv run hitshop build spring`. A second character can use the same rig declaration. List dependencies such as linked libraries, textures and source files explicitly in `shared`. For a subset of the scene, add `collection = "CollectionName"` to the rig TOML. A rig can also point to a GLB file. GLB import is experimental. Use a 60 Hz action, one root, and meshes bound to the named armature. This workflow exports one action per manifest.
+Run `hitshop build spring`. A second character can use the same rig declaration. List dependencies such as linked libraries, textures and source files explicitly in `shared`. For a subset of the scene, add `collection = "CollectionName"` to the rig TOML. A rig can also point to a GLB file. GLB import is experimental. Use a 60 Hz action, one root, and meshes bound to the named armature. This workflow exports one action per manifest.
 
 Hitshop checks vertex weights, required bones, the FBX skin binding and the reimported action length. It compares each bone's position and orientation on every sampled frame. The JSON identifies the worst bone and frame. The adapter disconnects joints on its temporary reimport because Blender can otherwise suppress translation on coincident joints. It leaves your source file alone.
 
 ## Dependencies and rebuilds
 
-- `uv run hitshop plan shared/spring.toml` lists the affected characters. Add `depends = ["opponent"]` to a manifest to include an opponent's inputs. Unknown paths select the full roster.
-- `uv run hitshop build --jobs 2` runs offline exports in parallel. It checks source, tool and output hashes before reusing a result. Use `--force` to bypass the cache. Only successful builds replace the pointer in `out/CHARACTER/build/latest.json`.
-- `uv run hitshop drill spring` compares the previous or incremental rig readback with a fresh one. The comparison covers sampled rig data. It does not assert byte-identical FBXs, textures or installed mods.
-- `uv run hitshop budget` checks declared article names across the roster. Use `articles = []` for a character with none. Missing declarations mean incomplete coverage. Set `article_limit` and `clip_warning` in an optional root `limits.toml`. These are your project's limits.
+- `hitshop plan shared/spring.toml` lists the affected characters. Add `depends = ["opponent"]` to a manifest to include an opponent's inputs. The plan follows those links through the roster. Unknown paths select the full roster.
+- `hitshop build --jobs 2` runs offline exports in parallel. It checks source, tool and output hashes before reusing a result. Only successful builds replace the pointer in `out/CHARACTER/build/latest.json`.
+- Linux and macOS can also restore an earlier export from WFactory's content cache. `hitshop cache list` shows the entries. They include the FBXs, rig measurements and preview. Run logs, local paths in requests and Kit readbacks stay in the run directory. Use `--force` for a fresh export. `--kit` always exports and imports again.
+- `hitshop drill spring` compares the previous or incremental rig readback with a fresh one. The comparison covers sampled rig data. It does not assert byte-identical FBXs, textures or installed mods.
+- `hitshop budget` checks declared article names across the roster. Use `articles = []` for a character with none. Missing declarations mean incomplete coverage. Set `article_limit` and `clip_warning` in an optional root `limits.toml`. These are your project's limits.
 
 ## Check a Mod Kit import
 
-Close the editor before running `uv run hitshop build spring --kit`. Hitshop uses the Kit's Unreal Python commandlet on Windows. For a custom setup, including Linux with Proton, set `editor_runner = ["/path/to/your/launcher"]` in local settings. See the [launcher contract](runtime.md). Linux testing used a separate local launcher. A working Proton prefix and Kit installation are outside this repository.
+Close the editor before running `hitshop build spring --kit`. Hitshop uses the Kit's Unreal Python commandlet on Windows. For a custom setup, including Linux with Proton, set `editor_runner = ["/path/to/your/launcher"]` in local settings. See the [launcher contract](runtime.md). Linux testing used a separate local launcher. A working Proton prefix and Kit installation are outside this repository.
 
-The adapter imports the FBXs with saving disabled into a new scratch namespace. It reads the skeleton, duration, frame count and joint positions from the Kit. It compares each bone's distance from its frame-one position with Blender's measurement. This catches a delayed extension. Equal travel in opposite directions can still pass this scalar check. The report keeps the coordinates for inspection. Sixteen samples at 60 Hz span fifteen intervals, or 0.25 seconds.
+The adapter imports the FBXs with saving disabled into a new scratch namespace. It reads the skeleton, duration, frame count and joint positions from the Kit. Hitshop compares each bone's distance from its frame-one position with Blender's measurement. This catches a delayed extension. Equal travel in opposite directions can still pass this scalar check. The report keeps the coordinates for inspection. Sixteen samples at 60 Hz span fifteen intervals, or 0.25 seconds.
+
+To recheck a completed import offline, run `hitshop kit-check out/spring/build/RUN` with the run ID from the build. It compares the saved `rig.json` and `kit.json` without opening either application.
 
 ## Validate an existing installation
 
-Add a numeric Workshop `mod` ID at the top level of your character manifest. Run `uv run hitshop validate spring` to inspect loaded attack and hurtbox assets for that mod. Hitshop reads animation rates, attack windows and collision shapes. For an explicit whiff route, include a table like this one with the names and counts from your design.
+Add a numeric Workshop `mod` ID at the top level of your character manifest. Run `hitshop validate spring` to inspect loaded attack and hurtbox assets for that mod. Hitshop reads animation rates, attack windows and collision shapes. For an explicit whiff route, include a table like this one with the names and counts from your design.
 
 ```toml
 [attacks.ATT_Spring_Jab]
@@ -60,4 +63,4 @@ frames = 16
 last_frame = { grounded_animation = 15 }
 ```
 
-Use an explicit route for branches. With no route the check sums all windows except strong-release holds. A saved `assets.json` can be rechecked with `uv run hitshop validate spring --saved PATH/TO/assets.json`. That checks the supplied snapshot only. Hitshop has no offline asset writer, packaging step or Workshop uploader.
+Use an explicit route for branches. With no route the check sums all windows except strong-release holds. A saved `assets.json` can be rechecked with `hitshop validate spring --saved PATH/TO/assets.json`. That checks the supplied snapshot only. Hitshop has no offline asset writer, packaging step or Workshop uploader.

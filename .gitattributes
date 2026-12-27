@@ -1,0 +1,7 @@
+# Embedded bridges, the offline inspector and recorded evidence are byte-checked.
+*.html text eol=lf
+*.rs text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+Cargo.lock text eol=lf

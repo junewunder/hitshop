@@ -1,44 +1,66 @@
 # Working on Hitshop
 
-The inspector, Python CLI and WFactory harness use the same cases. Install Git and uv. Run from the checkout root.
+Use a current stable Rust toolchain with Git, rustfmt and Clippy. Run from the checkout root. The short form `hitshop` in these guides means the installed binary or `cargo run --locked --`. For development use Cargo so an edit takes effect on the next command.
 
 ```sh
-uv run --locked python -m unittest discover -v
-uv run --locked ruff check hitshop tools tests
-uv run --locked hitshop test --jobs 2
-uv run --locked hitshop budget
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo run --locked -- test --jobs 2
+cargo run --locked -- budget
 ```
 
-Edit `hitshop/viewer.html` for inspector changes. Each comparison embeds the viewer in its report.
+The Rust tests use temporary projects and a small Rust process that answers the Blender, Kit and live-runner contracts. They can run without a game, Blender, Python, a model or an account. The roster commands after the suite check **your fork's** characters. To review edits to cases and evidence, run `hitshop case-changes HEAD`.
 
-## Optional WFactory setup
+Edit `src/viewer.html` for inspector changes. Each comparison embeds the viewer in its report.
 
-Hitshop was tested against [WFactory 66ddaba8](https://github.com/junewunder/wfactory/tree/66ddaba8dc41c54377121066a049b0dca4f4d0de). To build that version with Rust in an isolated location, run the following on Linux.
+## How the factory works
+
+[The factory](../src/factory.rs) links the public [wf crate at 66ddaba8](https://github.com/junewunder/wfactory/tree/66ddaba8dc41c54377121066a049b0dca4f4d0de). Both WFactory dependencies use that exact revision in [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock). The [Workshop commands](../src/cli.rs) are registered on the factory. Its checks and jobs invoke this build of Hitshop or Cargo directly. It uses WFactory's process groups and content cache for exports. Only Blender and Unreal load the [host bridges](../bridges).
+
+WFactory currently needs Unix process APIs. Linux and macOS have the full factory. On Windows the same Rust handlers run directly with local file locks and verified incremental build receipts. Factory checks, the shared WFactory cache and MCP require a Unix build. All platforms can use the HTML inspector.
+
+### Operator checks
+
+On Linux or macOS, try the following from a Git checkout.
 
 ```sh
-cargo install --locked --git https://github.com/junewunder/wfactory --rev 66ddaba8dc41c54377121066a049b0dca4f4d0de --root .local/wfactory plain-wf
-.local/wfactory/bin/wf --version
+hitshop describe
+hitshop run-check workspace
+hitshop run-check cases
+hitshop run-check roster
+hitshop run-check regression
+hitshop run-check format
+hitshop run-check lint
 ```
 
-Inspect [wf.toml](../wf.toml), the scripts it invokes and your fork's changes. If you agree, run `.local/wfactory/bin/wf trust` yourself in a terminal. Then try the examples and whole checks.
+`workspace` reads the manifests and lists cases. `cases` checks every recorded move, `roster` checks article declarations, and `regression` runs the Rust suite. The other two check formatting and run Clippy. WFactory tracks changed files. Use `--restart` with a check when inputs outside Git have changed. `hitshop help` lists the full factory interface. WFactory reserves `changes --after NUMBER` for its own release notes.
 
-```sh
-.local/wfactory/bin/wf try-tools --require-examples
-.local/wfactory/bin/wf run-check workspace
-.local/wfactory/bin/wf run-check cases
-.local/wfactory/bin/wf run-check roster
-.local/wfactory/bin/wf run-check regression
-```
+### MCP tools and jobs
 
-An MCP client can launch the same executable with `mcp` from the repository root. The small tools are `character_cases`, `frame_sample` and `explain_case`. Ask `run_check` for a complete check. Use `start_job` with a specific target for iteration.
+To use the optional agent interface, point an MCP client at the installed `hitshop` executable with argument `mcp`, working directory set to your fork's root, using stdio. You can also set the executable to the absolute path of the built binary. No worker or automated lane is configured. A connected client can receive the information it requests, including traces.
 
-| Job | Target |
+| Read-only tool | Arguments |
 | --- | --- |
-| strip | `characters/spring/cases/jab.toml` |
-| export | `characters/spring/character.toml` |
-| isolate | `characters/spring/effects/spark.toml` |
-| capture | A case with a configured runtime |
-| drill | Whole roster, requires Blender |
-| sweep | Whole roster, requires a runtime |
+| `character_cases` | `{}` |
+| `frame_sample` | `{"character":"spring","move":"jab","frame":8}` |
+| `explain_case` | `{"report":"out/test/RUN/report.json"}` with a real run ID, or a live `result.json` |
 
-A target run doesn't establish full coverage. Inspect the verdict in the artifact, especially for visual jobs where producing the page is itself a success. WFactory tracks changed files. Use `--restart` with a check if inputs outside Git changed. The harness contains no unattended agent lanes. A connected agent can receive the information it requests, including traces.
+Use `run_check` for a complete check. Use `start_job` with a name and, where required, a workspace-relative target. For example, `{"name":"strip","target":"characters/spring/cases/jab.toml"}` produces a frame inspector. Call `job` with the returned ID to wait for its output.
+
+| Job | Target | Resource |
+| --- | --- | --- |
+| strip | `characters/spring/cases/jab.toml` | Local images |
+| export | `characters/spring/character.toml` | Blender |
+| isolate | `characters/spring/effects/spark.toml` | Mod Kit slot |
+| capture | A case with a configured runner or observer | Mod Kit |
+| drill | Whole roster, omit target | Blender |
+| sweep | Whole roster, omit target | Mod Kit |
+
+A targeted run covers just that item. Inspect the verdict in the artifact. For visual jobs, successfully producing a page can accompany a failing move. The [factory tests](../tests/factory.rs) exercise real JSON-RPC calls, refused targets, an operator check and a supervised job.
+
+## Files and exit codes
+
+Use `--json` before or after a Workshop command to print one JSON value. The exit code is 0 for success or a ready report, 1 for a failed or incomplete check or rejection, and 2 for blocked, stale, pending, untested or invalid requests. A batch has its own summary status. Inspect `results` for each character and move, including untested cases in an incomplete batch.
+
+Keep machine settings and local launchers in `.local/`, generated evidence in `out/` and factory state in `.wf/`. All three are ignored. Files under `characters/` and `shared/` are visible to Git. Keep personal runs, installation paths, accounts and Mod Kit content out of public commits.
