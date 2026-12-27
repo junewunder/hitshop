@@ -1,4 +1,5 @@
 id = "clairen"
+depends = ["armando"]
 mod = "3520423817"
 articles = ["ART_ClaLua_FspecialX", "ART_ClaLua_GroundPlasma", "ART_ClaLua_PlasmaField", "ART_ClaLua_QuickSlash"]
 clips = 2
@@ -15,3 +16,7 @@ layer_mesh = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/SK_Cl
 layer_animation = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/Animation/AN_ClaLua_Swipe_FTilt"
 width_cm = 560
 center_cm = [75, 110]
+
+[play]
+data = "/Game/ModContent/3520423817/UnrealAssets/CD_ClairenLua"
+palette = "Mod_3520423817_CS_ClaLua_Default_Neutral"

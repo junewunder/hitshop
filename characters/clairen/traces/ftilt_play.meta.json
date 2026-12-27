@@ -1,0 +1,10 @@
+{
+  "case": "93d60b7bc361d250ea4fbcb30235948fd865e5bb2bc7556d019fb4fccc596e50",
+  "trace": "4b758448e5cfbbf0498687a492d08f5be8152bb2af6a7245de77ba7dcefba1e4",
+  "adapter": "workshop-cpu",
+  "players": [
+    "clairen"
+  ],
+  "origin": 241,
+  "build": "a07e012a7a300a53445560cbcb798428ba7f0f956409819c8999e284e3399c33"
+}

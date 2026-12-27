@@ -1,6 +1,47 @@
 # Recording a move
 
-Start with [an offline case](cases.md). For live evidence choose one of these paths. The adapters use local files and Unreal's Python APIs. They do not install a game modification.
+Use `test` to check a saved recording and `capture` to make a new one. A live run needs the Mod Kit or a [custom runner](#custom-runner). Hitshop never substitutes a saved trace for missing live evidence.
+
+## Play an input case
+
+1. Make a disposable copy of the Mod Kit. [Install the Workshop examples](examples.md#recapture-a-workshop-example) in that copy. Set `kit` in [local settings](build.md) to the directory containing its `Project` folder. Leave `runtime` unset.
+2. Open **Training Room** in the test editor. Leave Play in Editor stopped. Use a local single-process session with a server and a rendering viewport. The examples were tested with DX11 and `-UseFixedTimeStep -FPS=60`.
+3. Run a case from the checkout. This one needs both Lua Clairen and Armando.
+
+```sh
+hitshop capture characters/clairen/cases/tipper_hit.toml
+```
+
+Without a [GUI launcher](#launcher-contract), Hitshop prints a path to `run_in_editor.py`. Run that file with **Execute Python Script** in your test editor. Wait for Play in Editor to stop and for `capture.json` or `error.txt` to appear in the run folder. Run the printed `hitshop finish` command. With a launcher, the original command waits for the result. Use `hitshop sweep clairen` to play all four of Clairen’s input cases, or `hitshop sweep` for all seven. Use a launcher for batch runs.
+
+### What the Kit does
+
+The [case](../characters/clairen/cases/tipper_hit.toml) names the players in controller order. Each needs a Workshop ID and a `[play]` table like [Armando’s](../characters/armando/character.toml). Player 1 owns the case. List other projects under `depends` so a change to the opponent also invalidates the test.
+
+```toml
+id = "armando"
+mod = "3607712286"
+
+[play]
+data = "/Game/ModContent/3607712286/UnrealAssets/CD_Armando"
+palette = "Mod_3607712286_CS_Arm_Default_Neutral"
+```
+
+Hitshop compiles the input rows in Rust. In the Kit, the bridge loads a temporary copy of each Workshop Lua script with a level-zero CPU hook. It writes the specified buttons and stick to the controller history. The Kit chooses the move, advances the simulation and resolves contact. The bridge restores the script paths and player settings in memory and deletes the temporary files as soon as the match has loaded. It never saves an asset or patches the editor binary.
+
+The bridge steps the server one tick at a time. Case frame 1 is gameplay tick 241, after the countdown. It records `state`, `state_frame`, `attack`, `window`, `window_frame`, `clip_frame`, position, velocity, facing, grounded state, damage, hitstun, hitpause and shield health. State and window timers start at zero. Use `"p2.state"` or `"p3.damage"` to check another player. See [case syntax](cases.md#what-a-frame-means).
+
+Each run writes a new `trace.json`, a `capture.json` receipt and a `result.json` verdict. A missing or repeated tick blocks the run. A change to the inputs or installed scripts and assets during recording makes the result stale. The build digest covers the players’ `Scripts` and `UnrealAssets` directories. It does not identify the Kit version.
+
+The built-in runner targets Workshop Lua characters in the Training Room’s default starting positions. It supports one to three players. The supplied cases exercise one and two. Sticks use 0.05 steps. Held buttons combine, and the last active stick row wins. CPU input can differ from a physical controller for hard presses, jumps, ledges and directional influence. Use a custom runner for base cast opponents, other starting states or event hooks such as sound and effect spawns.
+
+### Save frames from the match
+
+```sh
+hitshop capture characters/clairen/cases/tipper_hit.toml --frames 37,38,39 --hitboxes --hurtboxes
+```
+
+Choose up to six case frames in ascending order. The Kit takes the pictures on the selected server ticks. Use either flag alone to see just attack volumes or just the characters’ hurtboxes. Omit both for the normal view. The separate switches rely on the Kit’s debug mesh ordering. Keep the viewport visible and unobstructed. The full PNGs go in `stills/` and the labeled strip goes in `strip.png`. Inspect screenshots before sharing.
 
 ## Preview an attack outside play
 
@@ -37,17 +78,17 @@ lead = 120
 
 Start a playtest, then run `hitshop capture characters/spring/cases/jab.toml`. Without a GUI launcher the command stops and prints a script path. Use the editor's Execute Python Script action to run that file on the same machine. Play the move yourself. Once it finishes, run the printed `hitshop finish` command. On Wine, use a launcher that translates host paths.
 
-This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing, hitpause, shield, hurtbox state, window, clip name and clip position. State and attack codes are strings. Clip position is the entity’s animation time in seconds multiplied by 60. It can be fractional. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. Any missing tick blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use a custom runner for repeatable inputs or fields beyond those listed. Local smoke tests captured 60 consecutive ticks with one player and 24 with two players in a fixed-step editor.
+This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing, hitpause, shield, hurtbox state, window, clip name and clip position. State and attack codes are strings. Clip position is the entity’s animation time in seconds multiplied by 60. It can be fractional. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. Any missing tick blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use an [input case](#play-an-input-case) to automate Workshop controls. Local smoke tests captured 60 consecutive ticks with one player and 24 with two players in a fixed-step editor.
 
 ## Export inputs for TASMaster
 
-Run `hitshop inputs characters/spring/cases/duel.toml P1_PALETTE P2_PALETTE` with the palette asset names from your project in player order. The command writes a version 1 `.tas.json` file under `out/inputs`. Load it through the Mod Kit’s TASMaster tab. The first case frame maps to TAS frame 120 by default. Pass `--start` to change it.
+Run `hitshop inputs characters/clairen/cases/tipper_hit.toml P1_PALETTE P2_PALETTE` with the palette asset names from your project in player order. The command writes a version 1 `.tas.json` file under `out/inputs`. Load it through the Mod Kit’s TASMaster tab. The first case frame maps to TAS frame 120 by default. Pass `--start` to change it.
 
 Each player needs at least one input. Supported buttons are attack, special, strong, grab, jump, parry and shield. A stick is a pair of controller values from −1 to 1. For simultaneous buttons, put them on one row. Overlapping holds on the same controller are refused. This export has unit tests but hasn't been played through the TASMaster UI. Verify your controller mapping and capture origin before comparing the result with a case.
 
-## Automated capture
+## Custom runner
 
-Set `runtime = ["/absolute/path/to/runner"]` in `.local/config.toml`. Hitshop appends a fresh absolute run directory to that argument list. The runner reads `request.json`, which includes the character, move, parsed case, inputs and source digests. Start from a known state, deliver the case inputs and write these files before returning zero.
+A configured runner takes precedence over the built-in player and observer. Set `runtime = ["/absolute/path/to/runner"]` in `.local/config.toml`. Hitshop appends a fresh absolute run directory to that argument list. The runner reads `request.json`, which includes the character, move, parsed case, inputs and source digests. Start from a known state, deliver the case inputs and write these files before returning zero.
 
 | File | Contents |
 | --- | --- |
@@ -56,7 +97,7 @@ Set `runtime = ["/absolute/path/to/runner"]` in `.local/config.toml`. Hitshop ap
 | `images/008.png` | Optional full frames, paired by number with the character's reference directory |
 | `isolated/008.png` | Optional synchronized effect layer |
 
-Use `hitshop sweep spring` for all of Spring's cases. Without a runner or configured observer, live commands report a blocker. Recorded replays cannot satisfy a live run. Hitshop serializes Kit access with a lock under the Kit's Saved folder. Only cooperating Hitshop jobs respect the lock.
+Use `hitshop sweep spring` for all of Spring's cases. Without a runner, an input case or a configured observer, live commands report a blocker. Recorded replays cannot satisfy a live run. Hitshop serializes Kit access with a lock under the Kit's Saved folder. Only cooperating Hitshop jobs respect the lock.
 
 ## Isolated effects (experimental)
 

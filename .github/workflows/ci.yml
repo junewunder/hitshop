@@ -25,6 +25,7 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo run --locked -- test --jobs 2
+      - run: cargo run --locked -- strip clairen tipper_hit --frames 37,38,39
       - run: cargo run --locked -- validate clairen --saved characters/clairen/readbacks/attacks.json
       - run: cargo run --locked -- strip clairen ftilt --frames 7,8,9,12 --boxes
       - run: cargo run --locked -- demo

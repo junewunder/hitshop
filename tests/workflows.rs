@@ -390,6 +390,7 @@ fn saved_strips_refuse_redirected_frame_folders_and_layers() {
     use std::os::unix::fs::symlink;
     let fork = Fork::new();
     fork.copy("characters/clairen", "characters/clairen");
+    fork.copy("characters/armando", "characters/armando");
     let base = fork.path("characters/clairen");
     let reference = base.join("references/ftilt");
     let moved = fork.path(".local/frames");
@@ -435,7 +436,42 @@ fn shipped_projects_replay_without_their_host_applications() {
         fork.copy(&folder, &folder);
     }
     let report = fork.run(0, &["test", "--jobs", "2"]);
-    assert_eq!(report["results"].as_array().unwrap().len(), 4);
+    assert_eq!(report["results"].as_array().unwrap().len(), 11);
+    let mut played = 0;
+    let mut ticks = 0;
+    let mut stills = 0;
+    for row in report["results"].as_array().unwrap() {
+        let id = row["character"].as_str().unwrap();
+        let action = row["move"].as_str().unwrap();
+        let trace = format!("characters/{id}/traces/{action}");
+        let meta = format!("{trace}.meta.json");
+        if !fork.path(&meta).exists() {
+            continue;
+        }
+        let receipt = fork.json(&meta);
+        assert_eq!(receipt["adapter"], "workshop-cpu");
+        assert_eq!(receipt["players"][0], id);
+        assert_eq!(receipt["build"].as_str().unwrap().len(), 64);
+        let frames = fork.json(&format!("{trace}.json"));
+        ticks += frames.as_array().unwrap().len();
+        for (i, sample) in frames.as_array().unwrap().iter().enumerate() {
+            assert_eq!(
+                sample["sim_tick"],
+                receipt["origin"].as_u64().unwrap() + i as u64
+            );
+            assert_eq!(sample["frame"], i + 1);
+        }
+        for file in fs::read_dir(fork.path(format!("characters/{id}/references/{action}"))).unwrap()
+        {
+            let shot = file.unwrap().path();
+            let frame: usize = shot.file_stem().unwrap().to_str().unwrap().parse().unwrap();
+            assert_eq!(frames[frame - 1]["frame"], frame);
+            assert!(image::image_dimensions(shot).is_ok());
+            stills += 1;
+        }
+        played += 1;
+    }
+    assert_eq!((played, ticks, stills), (7, 212, 22));
     assert_eq!(fork.run(0, &["budget"])["article_names"], 12);
     for name in projects {
         let saved = format!("characters/{name}/readbacks/attacks.json");
@@ -447,9 +483,37 @@ fn shipped_projects_replay_without_their_host_applications() {
 }
 
 #[test]
+fn recorded_kit_stills_match_the_opponents_server_ticks() {
+    let fork = Fork::new();
+    fork.copy("characters/clairen", "characters/clairen");
+    fork.copy("characters/armando", "characters/armando");
+    let run = fork.run(
+        0,
+        &["strip", "clairen", "tipper_hit", "--frames", "37,38,39"],
+    );
+    assert_eq!(run["single"], true);
+    assert_eq!(run["verdict"]["status"], "pass");
+    let path =
+        std::path::Path::new(run["inspector"].as_str().unwrap()).with_file_name("report.json");
+    let report = fork.json(path.to_str().unwrap());
+    assert_eq!(report["frames"][0]["sample"]["p2.state"], "IDLE");
+    let contact = &report["frames"][1];
+    assert_eq!(contact["frame"], 38);
+    assert_eq!(contact["sample"]["sim_tick"], 278);
+    assert_eq!(contact["sample"]["p2.state"], "HITSTUN_MEDIUM");
+    assert_eq!(contact["sample"]["p2.damage"], 9);
+    assert_eq!(report["frames"][2]["sample"]["p2.hitpause"], 30);
+    assert_eq!(
+        fork.run(2, &["capture", "characters/clairen/cases/tipper_hit.toml"])["status"],
+        "blocked"
+    );
+}
+
+#[test]
 fn selected_strip_is_annotated_without_altering_the_readback() {
     let fork = Fork::new();
     fork.copy("characters/clairen", "characters/clairen");
+    fork.copy("characters/armando", "characters/armando");
     let before = fork.path("characters/clairen/references/ftilt/009.png");
     let original = fs::read(&before).unwrap();
     for frames in ["7,7", "9,8", "1,2,3,4,5,6,7", "17"] {

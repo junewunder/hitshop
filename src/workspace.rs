@@ -32,6 +32,7 @@ pub struct Character {
     pub articles: Option<Vec<String>>,
     pub clips: u64,
     pub observe: Option<Value>,
+    pub play: Option<crate::runtime::play::Player>,
     pub attacks: BTreeMap<String, AttackRule>,
     pub poses: BTreeMap<String, crate::pose::Setup>,
 }

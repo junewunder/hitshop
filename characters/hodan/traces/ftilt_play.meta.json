@@ -1,0 +1,10 @@
+{
+  "case": "d5679eeea3d956d8a1ccc635a19a76483da63b0d2653c663d9ef38de39b82af5",
+  "trace": "36d72580113c41ed554cd01231810bf135f57bb09f1c6a3f989fdfde3d95f7d6",
+  "adapter": "workshop-cpu",
+  "players": [
+    "hodan"
+  ],
+  "origin": 241,
+  "build": "c224c66feb40b52f9004fdaee14e0eb98fd300b72310e611dfbe57faad79a664"
+}

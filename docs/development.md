@@ -8,6 +8,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo run --locked -- list
 cargo run --locked -- test --jobs 2
+cargo run --locked -- test clairen --move tipper_hit
 cargo run --locked -- budget
 cargo run --locked -- validate clairen --saved characters/clairen/readbacks/attacks.json
 cargo run --locked -- strip clairen ftilt --frames 7,8,9,12 --boxes
@@ -49,20 +50,20 @@ To use the optional agent interface, point an MCP client at the installed `hitsh
 | Read-only tool | Arguments |
 | --- | --- |
 | `character_cases` | `{}` |
-| `frame_sample` | `{"character":"clairen","move":"ftilt","frame":9}` |
+| `frame_sample` | `{"character":"clairen","move":"tipper_hit","frame":38}` |
 | `explain_case` | `{"report":"out/test/RUN/report.json"}` with a real run ID, or a live `result.json` |
 
-Use `run_check` for a complete check. Use `start_job` with a name and, where required, a workspace-relative target. For example, `{"name":"strip","target":"characters/clairen/cases/ftilt.toml"}` produces a frame inspector. Call `job` with the returned ID to wait for its output.
+Use `run_check` for a complete check. Use `start_job` with a name and, where required, a workspace-relative target. For example, `{"name":"strip","target":"characters/clairen/cases/ftilt.toml"}` produces a frame inspector. With the [Training Room and a GUI launcher](runtime.md#play-an-input-case) ready, `{"name":"capture","target":"characters/clairen/cases/tipper_hit.toml"}` plays one match and `{"name":"sweep"}` runs the set. Both use the same Mod Kit slot. Call `job` with the returned ID to wait for its output.
 
 | Job | Target | Resource |
 | --- | --- | --- |
 | strip | `characters/clairen/cases/ftilt.toml` | Local images |
 | pose | `characters/clairen/cases/ftilt.toml` | Rendering editor outside play |
-| export | `characters/spring/character.toml` | Blender |
+| export | `characters/spring/character.toml` | Blender and [your rig](build.md) |
 | isolate | `characters/clairen/effects/swipe.toml` | Mod Kit slot |
-| capture | A case with a configured runner or observer | Mod Kit |
+| capture | `characters/clairen/cases/tipper_hit.toml` | Mod Kit |
 | drill | Default rigs, omit target | Blender |
-| sweep | Whole roster, omit target | Mod Kit |
+| sweep | Playable cases, omit target. A custom runner receives the whole roster. | Mod Kit |
 
 Check the verdict in each job’s report. A visual job can produce a page even when the move fails its checks. The [factory tests](../tests/factory.rs) exercise real JSON-RPC calls, refused targets, an operator check and a supervised job.
 

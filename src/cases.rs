@@ -13,6 +13,8 @@ const FIELDS: &[&str] = &[
     "state",
     "attack",
     "window",
+    "window_frame",
+    "state_frame",
     "hit",
     "hitbox_count",
     "reach_cm",
@@ -87,6 +89,8 @@ struct Assertion {
 pub struct Case {
     pub frames: u32,
     #[serde(default)]
+    pub players: Vec<String>,
+    #[serde(default)]
     pub input: Vec<Input>,
     #[serde(default)]
     expect: Vec<Assertion>,
@@ -109,6 +113,7 @@ impl Case {
             "rationale",
             "facing",
             "seed",
+            "players",
         ];
         for key in raw.as_object().context("expected a case table")?.keys() {
             ensure!(keys.contains(&key.as_str()), "unknown case key {key}");
@@ -126,6 +131,15 @@ impl Case {
             !case.expect.is_empty() || !case.at.is_empty(),
             "no assertions"
         );
+        if raw.get("players").is_some() {
+            ensure!(
+                (1..=3).contains(&case.players.len()) && !case.input.is_empty(),
+                "playback requires one to three players and at least one input"
+            );
+            for player in &case.players {
+                crate::files::slug(player)?;
+            }
+        }
         let mut previous = 0;
         for row in &case.input {
             let f = row.frame;
@@ -138,6 +152,11 @@ impl Case {
                 "invalid hold"
             );
             ensure!((1..=3).contains(&row.player), "invalid controller");
+            ensure!(
+                case.players.is_empty() || row.player as usize <= case.players.len(),
+                "no player for controller {}",
+                row.player
+            );
             ensure!(
                 row.stick
                     .is_none_or(|pair| pair.iter().all(|v| v.abs() <= 1.)),

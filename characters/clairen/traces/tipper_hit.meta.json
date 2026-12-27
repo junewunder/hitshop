@@ -1,0 +1,11 @@
+{
+  "case": "c4ac1f998dafbee6be48150f39b5f0f1a89dfc1f8d99242c412a04c19a52e1bf",
+  "trace": "387988fefdc96e898ed0d62070be2ca5c165549bb2303f81a2ca80dcd3093204",
+  "adapter": "workshop-cpu",
+  "players": [
+    "clairen",
+    "armando"
+  ],
+  "origin": 241,
+  "build": "25bfb36afa931f65a05812f2d0ef5f0cad0d1a903400c0594e5201ef5de28b92"
+}

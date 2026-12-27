@@ -13,3 +13,7 @@ attack = "/Game/ModContent/3607712286/UnrealAssets/Attacks/ATT_Arm_Ftilt"
 mesh = "/Game/ModContent/3607712286/UnrealAssets/Skins/Default/SK_Arm_Default"
 width_cm = 560
 center_cm = [75, 110]
+
+[play]
+data = "/Game/ModContent/3607712286/UnrealAssets/CD_Armando"
+palette = "Mod_3607712286_CS_Arm_Default_Neutral"

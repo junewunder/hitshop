@@ -74,6 +74,13 @@ struct File {
 }
 
 #[derive(Args)]
+struct Capture {
+    path: PathBuf,
+    #[command(flatten)]
+    stills: runtime::play::Stills,
+}
+
+#[derive(Args)]
 struct Inputs {
     path: PathBuf,
     #[arg(required = true)]
@@ -207,8 +214,8 @@ commands! {
     Test(Test) => "test", "Replay recorded samples against authored move expectations";
     Build(Build) => "build", "Export and verify a Blender rig and action";
     Drill(Batch) => "drill", "Compare incremental and fresh rig readback";
-    Sweep(Batch) => "sweep", "Record all selected cases with the configured runtime";
-    Capture(File) => "capture", "Record one case with a local runtime or PIE observer";
+    Sweep(Batch) => "sweep", "Run the playable cases in the Kit or use a configured runtime";
+    Capture(Capture) => "capture", "Play one input case, observe a session or use a configured runtime";
     Pose(File) => "pose", "Sample a Mod Kit attack and its hitbox attachments outside play";
     Finish(File) => "finish", "Judge a manually returned editor capture";
     Particles(Particles) => "particles", "Judge visibility in isolated PNGs";
@@ -324,7 +331,7 @@ fn execute(action: Action, root: &Path, state: &Path) -> Result<Value> {
         Action::Changes(a) => history::changes(root, &a.base),
         Action::Plan(a) => Ok(json!({"affected":ws()?.affected(&a.paths)?})),
         Action::Particles(a) => images::visibility(&a.images, &read(&a.rule)?),
-        Action::Capture(a) => runtime::capture(&ws()?, &a.path),
+        Action::Capture(a) => runtime::capture(&ws()?, &a.path, &a.stills),
         Action::Pose(a) => crate::pose::record(&ws()?, &a.path),
         Action::Finish(a) => runtime::finish(&ws()?, &a.path),
         Action::Isolate(a) => runtime::isolate(&ws()?, &a.path),
@@ -344,15 +351,31 @@ fn execute(action: Action, root: &Path, state: &Path) -> Result<Value> {
                 "--trace needs one character and --move"
             );
             a.batch.run(&ws, "test", false, |name| {
-                moves(&ws, name, a.action.as_deref(), |path| {
+                moves(&ws, name, a.action.as_deref(), false, |path| {
                     cases::replay(path, a.trace.as_deref())
                 })
             })
         }
-        Action::Sweep(a) => {
+        Action::Sweep(mut a) => {
             let ws = ws()?;
+            let builtin = crate::host::Config::load(root)?.runtime.is_empty();
+            if builtin && a.characters.is_empty() {
+                a.characters = ws
+                    .roster
+                    .iter()
+                    .filter(|(_, cfg)| cfg.play.is_some() || cfg.observe.is_some())
+                    .map(|(id, _)| id.clone())
+                    .collect();
+            }
             a.run(&ws, "sweep", true, |name| {
-                moves(&ws, name, None, |path| runtime::capture(&ws, path))
+                let cfg = ws.get(name)?;
+                moves(
+                    &ws,
+                    name,
+                    None,
+                    builtin && cfg.play.is_some() && cfg.observe.is_none(),
+                    |path| runtime::capture(&ws, path, &Default::default()),
+                )
             })
         }
         Action::Build(a) => {
@@ -374,12 +397,23 @@ fn moves(
     ws: &Workspace,
     name: &str,
     item: Option<&str>,
+    playback_only: bool,
     run: impl Fn(&Path) -> Result<Value>,
 ) -> Result<Vec<Value>> {
-    let items = match item {
+    let mut items = match item {
         Some(id) => vec![id.to_string()],
         None => ws.cases(name)?,
     };
+    if playback_only {
+        let mut playable = Vec::new();
+        for action in items {
+            let path = ws.root.join(Target::Case.path(name, &action));
+            if !cases::Case::load(&path)?.players.is_empty() {
+                playable.push(action);
+            }
+        }
+        items = playable;
+    }
     if items.is_empty() {
         return Ok(vec![
             json!({"character":name,"status":"untested","reason":"No cases"}),
@@ -493,6 +527,9 @@ fn human(data: &Value) -> String {
     {
         return characters(&list);
     }
+    if data["mode"] == "live" {
+        return human(&json!({"results":[data]}));
+    }
     if let Some(rows) = data["results"].as_array() {
         let mut lines = Vec::new();
         for row in rows {
@@ -508,6 +545,9 @@ fn human(data: &Value) -> String {
             lines.push(parts.join(" "));
             if let Some(first) = row["failures"].get(0) {
                 lines.push(failure(first));
+            }
+            if let Some(strip) = row["strip"].as_str() {
+                lines.push(strip.to_owned());
             }
             if row["missing"].as_array().is_some_and(|a| !a.is_empty()) {
                 lines.push(format!("  missing frames {}", row["missing"]));

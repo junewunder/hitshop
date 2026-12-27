@@ -43,6 +43,10 @@ fn main() {
                     gui();
                     Ok(())
                 }),
+                Trial::test("workshop_input_playback", || {
+                    playback();
+                    Ok(())
+                }),
                 Trial::test("preview_saves_and_validates_the_editor_readback", || {
                     preview();
                     Ok(())
@@ -133,6 +137,43 @@ fn editor(script: &Path, dir: &Path) {
     assert!(Path::new("kit/Project/Saved/Hitshop/.hitshop-lock").is_dir());
     let request = read(&dir.join("request.json"));
     match script.file_stem().unwrap().to_str().unwrap() {
+        "play" => {
+            let plan = &request["play"];
+            assert_eq!(
+                plan["players"][0]["cards"][0],
+                json!({
+                    "first":1, "last":2, "buttons":["ATTACK"], "stick":[48,-47]
+                })
+            );
+            assert_eq!(plan["players"][1]["cards"][0]["buttons"], json!(["SHIELD"]));
+            assert_eq!(plan["origin"], 241);
+            let miss = Path::new("miss").is_file();
+            let second = if Path::new("gap").is_file() { 243 } else { 242 };
+            write(
+                &dir.join("trace.json"),
+                &json!([
+                    {"frame":1,"sim_tick":241,"attack":"FTILT"},
+                    {"frame":2,"sim_tick":second,"p2.damage":if miss { 0 } else { 9 }}
+                ]),
+            );
+            let shots = &request["stills"];
+            if !shots["frames"].as_array().unwrap().is_empty() {
+                assert_eq!(shots["frames"], json!([2]));
+                assert_eq!(shots["hitboxes"], true);
+                assert_eq!(shots["hurtboxes"], true);
+                fs::create_dir(dir.join("stills")).unwrap();
+                image::RgbaImage::from_pixel(24, 16, image::Rgba([1, 2, 3, 255]))
+                    .save(dir.join("stills/002.png"))
+                    .unwrap();
+            }
+            write(
+                &dir.join("capture.json"),
+                &json!({
+                    "adapter":"workshop-cpu", "origin":241, "frames":2,
+                    "players":request["case"]["players"], "build":plan["build"], "stills":shots
+                }),
+            );
+        }
         "kit" => {
             assert!(
                 request["namespace"]
@@ -202,6 +243,103 @@ fn install(fork: &Fork, extra: &str) {
     );
     fork.write(".local/config.toml", config);
     fork.write("kit/Project/Rivals2.uproject", "{}");
+}
+
+fn playback() {
+    let fork = Fork::new();
+    install(&fork, "kit='kit'\ngui_runner=[$EXE,'editor']");
+    fork.write("characters/alpha/character.toml",
+        "id='alpha'\nmod=123\n[play]\ndata='/Game/ModContent/123/UnrealAssets/CD_Test'\npalette='Mod_123_Test'");
+    const PLAY: &str = "characters/alpha/cases/tilt.toml";
+    let doc = r#"frames=2
+players=["alpha","alpha"]
+[[input]]
+frame=1
+hold=2
+stick=[0.5,-0.5]
+buttons=["attack"]
+[[input]]
+frame=1
+player=2
+buttons=["shield"]
+[[at]]
+frame=1
+attack="FTILT"
+[[at]]
+frame=2
+"p2.damage"=9
+"#;
+    fork.write(PLAY, doc);
+    assert_eq!(fork.run(2, &["capture", PLAY])["status"], "blocked");
+    let source = "kit/Project/Content/ModContent/123/Scripts/Test.lua";
+    fork.write(source, "test");
+    fork.write(
+        "kit/Project/Content/ModContent/123/UnrealAssets/asset",
+        "sample",
+    );
+    let run = fork.run(
+        0,
+        &[
+            "capture",
+            PLAY,
+            "--frames",
+            "2",
+            "--hitboxes",
+            "--hurtboxes",
+        ],
+    );
+    let folder = run["folder"].as_str().unwrap();
+    assert!(fork.path(run["strip"].as_str().unwrap()).is_file());
+    assert_eq!(run["mode"], "live");
+    assert_eq!(fork.run(0, &["finish", folder]), run);
+    let receipt = format!("{folder}/capture.json");
+    let original = fork.json(&receipt);
+    let mut wrong = original.clone();
+    wrong["stills"]["hurtboxes"] = json!(false);
+    fork.write(&receipt, wrong.to_string());
+    assert!(
+        fork.run(2, &["finish", folder])["reason"]
+            .as_str()
+            .unwrap()
+            .contains("receipt")
+    );
+    fork.write(&receipt, original.to_string());
+    let batch = fork.run(0, &["sweep"]);
+    assert_eq!(batch["results"].as_array().unwrap().len(), 1);
+    assert_eq!(batch["results"][0]["move"], "tilt");
+    fork.write("miss", "");
+    assert_eq!(fork.run(1, &["capture", PLAY])["failures"][0]["frame"], 2);
+    fork.write("gap", "");
+    assert!(
+        fork.run(2, &["capture", PLAY])["reason"]
+            .as_str()
+            .unwrap()
+            .contains("simulation tick")
+    );
+    fork.write(source, "different");
+    assert_eq!(fork.run(2, &["finish", folder])["status"], "stale");
+    fork.write(PLAY, doc.replace("0.5,-0.5", "0.53,-0.5"));
+    assert!(
+        fork.run(2, &["capture", PLAY])["reason"]
+            .as_str()
+            .unwrap()
+            .contains("0.05")
+    );
+    for frames in ["0", "2,1", "1,1", "3"] {
+        assert_eq!(
+            fork.run(2, &["capture", PLAY, "--frames", frames])["status"],
+            "error"
+        );
+    }
+    for invalid in [
+        doc.replace(r#"["alpha","alpha"]"#, r#"["alpha"]"#),
+        doc.replace(r#"["alpha","alpha"]"#, r#"["alpha","unlisted"]"#),
+        format!("seed=1\n{doc}"),
+        format!("facing='left'\n{doc}"),
+    ] {
+        fork.write(PLAY, invalid);
+        assert_eq!(fork.run(2, &["capture", PLAY])["status"], "error");
+    }
 }
 
 fn build(fork: &Fork) -> Value {

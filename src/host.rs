@@ -80,6 +80,7 @@ pub fn run(root: &Path, command: &[String], folder: &Path, label: &str) -> Resul
 #[derive(Clone, Copy, PartialEq)]
 pub enum Editor {
     Observe,
+    Play,
     Isolate,
     Kit,
     Assets,
@@ -89,6 +90,7 @@ impl Editor {
     fn bridge(self) -> (&'static str, &'static str) {
         match self {
             Self::Observe => ("observe", include_str!("../bridges/observe.py")),
+            Self::Play => ("play", include_str!("../bridges/play.py")),
             Self::Isolate => ("isolate", include_str!("../bridges/isolate.py")),
             Self::Kit => ("kit", include_str!("../bridges/kit.py")),
             Self::Assets => ("assets", include_str!("../bridges/assets.py")),
@@ -105,7 +107,7 @@ pub fn editor(root: &Path, folder: &Path, mode: Editor) -> Result<Value> {
         .filter(|path| path.join("Project/Rivals2.uproject").is_file())
         .ok_or_else(|| Blocked("Set kit in .local/config.toml to your Mod Kit folder".into()))?;
     let (name, source) = mode.bridge();
-    let gui = matches!(mode, Editor::Observe | Editor::Isolate);
+    let gui = matches!(mode, Editor::Observe | Editor::Play | Editor::Isolate);
     let runner = if gui {
         &cfg.gui_runner
     } else {
@@ -153,7 +155,7 @@ pub fn editor(root: &Path, folder: &Path, mode: Editor) -> Result<Value> {
         check_error(folder)?;
         return Err(launcher_error);
     }
-    let report = folder.join(if mode == Editor::Observe {
+    let report = folder.join(if matches!(mode, Editor::Observe | Editor::Play) {
         "capture.json".to_string()
     } else {
         format!("{name}.json")

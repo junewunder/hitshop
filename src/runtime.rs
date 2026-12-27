@@ -1,5 +1,6 @@
 //! Live requests always start with a new directory. There is no fallback from
 //! missing editor evidence to the character's recorded trace.
+pub mod play;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -39,11 +40,20 @@ fn validate_observer(observe: &Value) -> Result<()> {
     Ok(())
 }
 
-pub fn capture(ws: &Workspace, path: &Path) -> Result<Value> {
+pub fn capture(ws: &Workspace, path: &Path, stills: &play::Stills) -> Result<Value> {
     let (name, path) = Target::Case.resolve(&ws.root, path)?;
     let cfg = Config::load(&ws.root)?;
     let observe = ws.get(&name)?.observe.as_ref();
-    if cfg.runtime.is_empty() {
+    let case = Case::load(&path)?;
+    stills.validate(case.frames)?;
+    ensure!(
+        stills.frames.is_empty() || cfg.runtime.is_empty() && !case.players.is_empty(),
+        "native stills require a Workshop input case and the built-in runner"
+    );
+    let mut playback = None;
+    if cfg.runtime.is_empty() && !case.players.is_empty() {
+        playback = Some(play::plan(ws, &name, &case, &cfg)?);
+    } else if cfg.runtime.is_empty() {
         let Some(observer) = observe.filter(|_| cfg.kit.is_some()) else {
             return Err(Blocked(
                 "Configure runtime in .local/config.toml to record fresh samples".into(),
@@ -54,15 +64,19 @@ pub fn capture(ws: &Workspace, path: &Path) -> Result<Value> {
     }
     let action = stem(&path)?;
     let inputs = ws.sources(&name)?;
-    let case = Case::load(&path)?;
     let folder = output(&ws.root, &[&name, action])?;
     write(
         &folder.join("request.json"),
         &json!({"character":name,"move":action,"case":case.raw,
-        "inputs":inputs,"observe":observe}),
+        "inputs":inputs,"observe":observe,"play":playback,"stills":stills}),
     )?;
     if cfg.runtime.is_empty() {
-        host::editor(&ws.root, &folder, Editor::Observe)?;
+        let mode = if playback.is_some() {
+            Editor::Play
+        } else {
+            Editor::Observe
+        };
+        host::editor(&ws.root, &folder, mode)?;
     } else {
         let _lock = cfg.lock(&ws.root)?;
         let mut command = cfg.runtime.clone();
@@ -91,6 +105,32 @@ fn finish_capture(
     }
     let trace_path = folder.join("trace.json");
     ensure!(trace_path.is_file(), "capture requires trace.json");
+    let request: Value = read_json(&folder.join("request.json"))?;
+    let play = &request["play"];
+    if !play.is_null() {
+        ensure!(
+            provenance["adapter"] == "workshop-cpu"
+                && provenance["build"] == play["build"]
+                && provenance["origin"] == play["origin"]
+                && provenance["frames"] == request["case"]["frames"]
+                && provenance["stills"] == request["stills"]
+                && provenance["players"] == request["case"]["players"],
+            "playback receipt does not match the request"
+        );
+        let origin = play["origin"].as_u64().context("missing playback origin")?;
+        let rows: Vec<Value> = read_json(&trace_path)?;
+        ensure!(
+            provenance["frames"] == rows.len(),
+            "incomplete playback trace"
+        );
+        for (i, row) in rows.iter().enumerate() {
+            ensure!(
+                row["frame"] == i + 1 && row["sim_tick"].as_u64() == origin.checked_add(i as u64),
+                "playback skipped or repeated a simulation tick at frame {}",
+                i + 1
+            );
+        }
+    }
     let mut result = cases::replay(path, Some(&trace_path))?;
     let action = stem(path)?;
     result["character"] = json!(name);
@@ -102,6 +142,11 @@ fn finish_capture(
     if ws.sources(name)? != *inputs {
         result["status"] = json!("stale");
         result["reason"] = json!("Character inputs changed during capture");
+    } else if !play.is_null()
+        && *play != play::plan(ws, name, &Case::load(path)?, &Config::load(&ws.root)?)?
+    {
+        result["status"] = json!("stale");
+        result["reason"] = json!("Installed character or playback inputs changed during capture");
     }
     let reference = ws
         .root
@@ -110,6 +155,19 @@ fn finish_capture(
         .join("references")
         .join(action);
     let images = folder.join("images");
+    if !play.is_null()
+        && let Some(options) = request.get("stills")
+    {
+        let stills: play::Stills = serde_json::from_value(options.clone())?;
+        if !stills.frames.is_empty() {
+            let rows: Vec<Value> = read_json(&trace_path)?;
+            stills.validate(rows.len().try_into()?)?;
+            let dir = crate::images::evidence(folder, "stills", "")?;
+            let title = request["case"]["title"].as_str().unwrap_or(action);
+            crate::images::highlight(folder, &dir, title, &rows, &stills.frames, false)?;
+            result["strip"] = json!(relative(&ws.root, &folder.join("strip.png")));
+        }
+    }
     if images.is_dir() && reference.is_dir() {
         let layer = folder.join("isolated");
         let trace: Vec<Value> = read_json(&trace_path)?;

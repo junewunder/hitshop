@@ -68,7 +68,13 @@ pub fn highlight(
             .as_str()
             .or_else(|| row["state"].as_str())
             .unwrap_or("");
-        let phase = if active && !window.eq_ignore_ascii_case("active") {
+        let phase = if let Some(opponent) = row["p2.state"].as_str() {
+            format!("P2 {opponent}")
+        } else if let (Some(attack), Some(window)) =
+            (row["attack"].as_str(), row["window"].as_u64())
+        {
+            format!("{attack} · Window {window}")
+        } else if active && !window.eq_ignore_ascii_case("active") {
             if window.is_empty() {
                 "Active".to_owned()
             } else {

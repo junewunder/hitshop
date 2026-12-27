@@ -1,0 +1,35 @@
+title = "2D Hodan / Standing grab from idle"
+rationale = "Grab from idle should spend four ticks in window 1 and follow the miss route into recovery."
+players = ["hodan"]
+frames = 28
+
+[[input]]
+frame = 1
+buttons = ["grab"]
+
+[[expect]]
+frame = 1
+grounded = true
+state = "ATTACK"
+attack = "GRAB"
+window = 0
+
+[[expect]]
+frame = 9
+state = "ATTACK"
+attack = "GRAB"
+window = 1
+
+[[expect]]
+frame = 13
+state = "ATTACK"
+attack = "GRAB"
+window = 2
+
+[[at]]
+frame = 1
+state_frame = 0
+
+[[at]]
+frame = 9
+window_frame = 0

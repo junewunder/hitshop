@@ -7,7 +7,7 @@ use crate::{
     files::{output, relative, stem, write},
 };
 
-fn button(name: &str) -> Result<&'static str> {
+pub(crate) fn button(name: &str) -> Result<&'static str> {
     Ok(match name {
         "attack" | "A" => "A",
         "strong" | "B" => "B",

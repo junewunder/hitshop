@@ -45,11 +45,13 @@ Run `hitshop test spring`. To try another recording without changing the saved o
 
 Count at 60 Hz from the first input tick, starting at 1. Supply a flat JSON object per frame. A span ends when the next span starts. Each span replaces all fields of the previous one. A checkpoint applies once. Put tolerances on individual rows. A numeric zero and a Boolean false are distinct. Repeated or out-of-range samples are errors. Missing frames block a pass. Missing fields fail their assertions. An empty character or absent trace is untested. A case with a nonempty `pending` value stays pending.
 
-Inputs describe the action to a [runtime adapter](runtime.md). The replay judge checks observations. It cannot establish that the recording came from the declared inputs. For a recording tied to exact files, put their SHA-256 digests in `traces/jab.meta.json` under `case` and `trace`. A mismatch marks it stale. Without that file the result only describes replay against the current case.
+For a [Workshop playtest](runtime.md#play-an-input-case), set `players = ["clairen", "armando"]` above the first table and give each project a `[play]` entry in its manifest. Use `[[input]]` to hold a button or stick starting on a given frame. The default player is 1 and the default hold is one tick. The [tipper case](../characters/clairen/cases/tipper_hit.toml) walks both players, presses attack and checks the opponent’s reaction. `state_frame` and `window_frame` count from zero within the current state and attack window.
+
+`test` checks saved observations against the current expectations. To tie a recording to exact files, put their SHA-256 digests in `traces/jab.meta.json` under `case` and `trace`. A mismatch marks it stale. Run `capture` to test a change to the inputs or the installed character. Keep the original trace until you have reviewed the new result.
 
 An attack can allow more than one state on a tick. For example, `state = ["CROUCH", "CROUCH_STAND"]` accepts either string. The same form works for `attack`. The trace still supplies one observed value. Match the names and capitalization your adapter emits.
 
-Use `player = 2` or `player = 3` on an input row. Sticks take two components in [-1, 1]. Prefix observations and assertions with a quoted key like `"p2.damage"`. The adapter defines the available fields and units. For example, a runner can report the visual rotation in `mesh_turn` and use `item_held`, `item_forward` and `item_up` to check an item’s release and position relative to the fighter. The [field list](../src/cases.rs) includes hitpause, clips, projectiles, sound and effect events. Use a recording to check what the player could see or hear.
+Use `player = 2` or `player = 3` on an input row. Sticks take two components in [-1, 1]. Prefix observations and assertions with a quoted key like `"p2.damage"`. See [a shield interaction](../characters/clairen/cases/tipper_shield.toml). The adapter defines the available fields and units. For example, a runner can report the visual rotation in `mesh_turn` and use `item_held`, `item_forward` and `item_up` to check an item’s release and position relative to the fighter. The [field list](../src/cases.rs) includes hitpause, clips, projectiles, sound and effect events. Use a recording to check what the player could see or hear.
 
 ## Review a strip
 
@@ -65,7 +67,7 @@ The trace and layer are optional. Use a separate take per facing. Match crop, li
 
 To show a candidate's collision area, include `"hitboxes": [{"x": 255, "y": 114, "radius": 36}]` in the sample for that frame. Use pixels measured from the top-left corner of the image. Add `"from": {"x": 220, "y": 130}` inside the same box for a sweep from the previous center. The **Hitboxes** button appears when a frame has an overlay. The overlay leaves the pixel comparison untouched.
 
-The renderer reads `hit_response` for the fill. `HIT` defaults to red, `GRAB` is magenta, `HIT_GRAB` is pink, and `DETECT`, `DETECT_ALL` and `KILL_PROJECTILES` use orange. An ordinary hit with `projectile_interaction = "CAN_ONLY_HIT_PROJECTILES"` also uses orange. A `special_effect` of `TIPPER_STUN` or `AUTO_TIPPER_ONLY` changes only the outline to cyan. The name of a box has no effect on the color.
+The offline diagram uses `hit_response` for the fill. `HIT` defaults to red, `GRAB` is magenta, `HIT_GRAB` is pink, and `DETECT`, `DETECT_ALL` and `KILL_PROJECTILES` use orange. An ordinary hit with `projectile_interaction = "CAN_ONLY_HIT_PROJECTILES"` also uses orange. A `special_effect` of `TIPPER_STUN` or `AUTO_TIPPER_ONLY` changes only the outline to cyan. Use [Kit screenshots](runtime.md#save-frames-from-the-match) for the game’s actual debug colors and hurtboxes.
 
 The output folder contains a portable HTML report, JSON with pixel counts and bounds, and contact sheets. The orange image shows the largest absolute channel change at each pixel. Bounds use an exclusive right and bottom edge. The CLI compares decoded RGBA, including color under transparent pixels. The browser file picker compares canvas pixels, which can discard hidden color. Use the CLI for repeatable measurements. The page holds the frames in memory, so split long high-resolution recordings by move.
 
@@ -73,7 +75,9 @@ With FFmpeg installed, `hitshop clip after/` writes a 60 Hz FFV1 MKV and checks 
 
 ## Check an effect
 
-Run `hitshop particles effect.toml isolated/` to judge your own PNGs. One file named `background.png` can supply an empty control. The default is black. Pixels count when their largest composited channel difference exceeds `floor` (12 by default). The default minimum is eight pixels.
+To check the recorded swipe offline, save `frames = [8, 9, 10]` and `mode = "onset"` on separate lines in `onset.toml`. Run `hitshop particles onset.toml characters/clairen/layers/ftilt`. The layer is dark on frame 7 and first lights up on frame 8. For a fresh recording, see [isolating an effect in the Kit](runtime.md).
+
+You can also supply your own PNG folder. One file named `background.png` can supply an empty control. The default is black. Pixels count when their largest composited channel difference exceeds `floor` (12 by default). The default minimum is eight pixels.
 
 - `mode = "any"` accepts a blink on at least one requested frame.
 - `mode = "all"` requires a visible effect on every listed frame.

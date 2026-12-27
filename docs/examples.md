@@ -1,6 +1,28 @@
 # Example projects
 
-Run these commands from a checkout with `hitshop` installed, or replace `hitshop` with `cargo run --locked --`. All the commands in the first two sections use files in the repository.
+Run these commands from a checkout with `hitshop` installed, or replace `hitshop` with `cargo run --locked --`. The first three sections use only files in the repository.
+
+## Check a match
+
+```sh
+hitshop test clairen --move tipper_hit
+hitshop test armando hodan
+hitshop strip clairen tipper_shield --frames 37,38,39
+hitshop strip armando ftilt_play --frames 7,8,11
+hitshop strip hodan grab_play --frames 8,9,13
+```
+
+The seven input cases contain 212 ticks of server observations and 22 selected Kit screenshots. Each recording has a companion `.meta.json` file with the case, trace and installed character digests. Changing the case or trace makes the recording stale.
+
+| Input case | Check |
+| --- | --- |
+| [Clairen forward tilt](../characters/clairen/cases/ftilt_play.toml) | Half-right and attack select FTILT. The second window starts on frame 8. |
+| [Armando forward tilt](../characters/armando/cases/ftilt_play.toml) | The tail enters recovery one tick earlier than Clairen’s sword. |
+| [Hodan forward tilt](../characters/hodan/cases/ftilt_play.toml) | The second window lasts two ticks, starting on frame 18. |
+| [Hodan grab](../characters/hodan/cases/grab_play.toml) | The grab misses and enters its recovery window on frame 13. |
+| [Miss](../characters/clairen/cases/tipper_miss.toml), [shield](../characters/clairen/cases/tipper_shield.toml) and [hit](../characters/clairen/cases/tipper_hit.toml) | Vary the walk or hold shield. Check Armando’s state, damage and both players’ hitpause on frame 38. |
+
+In the [hit trace](../characters/clairen/traces/tipper_hit.json), look for `"frame": 38`. Clairen has 9 ticks of hitpause remaining and Armando has 31. On the next tick both counters decrease while Clairen’s attack timer stays at 8. Compare the [block](../characters/clairen/traces/tipper_shield.json) and [miss](../characters/clairen/traces/tipper_miss.json) at the same tick.
 
 ## Inspect an attack
 
@@ -17,7 +39,9 @@ hitshop strip hodan grab --frames 8,9,12,13 --boxes
 
 [Hodan’s standing grab](../characters/hodan/cases/grab.toml) holds the same sprite and grab volume from frames 9 through 12. Frame 13 follows the recovery route on a miss.
 
-The two [README](../README.md) strips come from these commands.
+![Lua Clairen’s forward tilt before, during and after the active window.](images/clairen-ftilt.png)
+
+Clairen’s tipper reaches 307.92 cm from the character origin on frame 9. By frame 12 the attack volumes are gone but the swipe is still visible. Export this strip and [Hodan’s forward tilt](../README.md#inspect-a-move-without-the-editor) with the following commands.
 
 ```sh
 hitshop strip clairen ftilt --frames 7,8,9,12 --boxes
@@ -26,7 +50,7 @@ hitshop strip hodan ftilt --frames 17,18,19,20 --boxes
 
 Each command prints the location of the selected PNG and an HTML inspector for **all** recorded frames. The layer switch on Clairen separates the swipe from the body. Turn on **Hitboxes** for each volume’s name, response, center and radius. The center is the endpoint on that tick. The outline can extend back to the previous center.
 
-The numbered Training Room grid uses 100 cm squares and faint 20 cm divisions. Zero is the character origin. All four previews use the same 560 cm camera width. The grid and labels are drawn by Hitshop. The colors were sampled in the Mod Kit’s Training Room with hitbox display enabled. Ordinary attacks use red, grabs magenta, hit-grabs pink and projectile-clearing boxes orange. The tipper has a cyan outline and spaced red diagonal lines so you can see the pose underneath. The overlay shows attack volumes only. It omits the defender, hurtboxes and stage geometry.
+The pose diagrams use 100 cm squares and faint 20 cm divisions. Zero is the character origin. All four use the same 560 cm camera width. Hitshop adds a reference grid and optional schematic attack outlines to recorded poses. To see the actual Training Room grid, hitbox materials and character hurtboxes, [capture the match in the Kit](runtime.md#save-frames-from-the-match).
 
 ## Replay the saved evidence
 
@@ -54,7 +78,17 @@ Use a separate Mod Kit project for experiments. The examples below link to the e
 | [Armando](https://github.com/Rivals-2-Aether-Studios/Armando/tree/dac49a692d5fe174a9edd407a94af242a64bc543) | `3607712286` | [Skeletal forward tilt](../characters/armando/character.toml) |
 | [2D Hodan](https://github.com/Rivals-2-Aether-Studios/2D-Hodan/tree/343262935130e74483023899935baef52ad97468) | `3752556104` | [Paper2D forward tilt and grab](../characters/hodan/character.toml) |
 
-Set `kit` in [local settings](build.md). For a full installation check, run `hitshop validate clairen` with the editor closed. Open the Debug Room in the rendering editor, stay outside Play in Editor and run one command at a time.
+Set `kit` in [local settings](build.md). For a full installation check, run `hitshop validate clairen` with the editor closed.
+
+For the [README comparison](../README.md#does-clairens-tipper-reach-armando), open the Training Room and leave Play in Editor stopped. Follow the [input case instructions](runtime.md#play-an-input-case) for each command. The README uses the same 768 × 480 crop of the 1532 × 1038 viewport at frame 38 in each run.
+
+```sh
+hitshop capture characters/clairen/cases/tipper_miss.toml --frames 37,38,39 --hitboxes --hurtboxes
+hitshop capture characters/clairen/cases/tipper_shield.toml --frames 37,38,39 --hitboxes --hurtboxes
+hitshop capture characters/clairen/cases/tipper_hit.toml --frames 37,38,39 --hitboxes --hurtboxes
+```
+
+For the pose strips and isolated swipe, open the Debug Room in the rendering editor, stay outside Play in Editor and run one command at a time.
 
 ```sh
 hitshop pose characters/clairen/cases/ftilt.toml

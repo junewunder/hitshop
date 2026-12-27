@@ -109,7 +109,8 @@ pub fn sheet(
         before = out.join("plots");
         images::rig_plots(&before, &trace)?;
     }
-    let single = plot || (cfg.poses.contains_key(action) && !after.exists());
+    let single =
+        plot || (!after.exists() && (cfg.poses.contains_key(action) || !case.players.is_empty()));
     if single {
         after = before.clone();
     }

@@ -1,0 +1,45 @@
+title = "Lua Clairen vs Armando / Just out of reach"
+rationale = "After 23 ticks of walking, the forward tilt should miss idle Armando through the end of its active window."
+players = ["clairen", "armando"]
+frames = 41
+
+[[input]]
+frame = 1
+stick = [0.8, 0.0]
+hold = 23
+
+[[input]]
+frame = 1
+player = 2
+stick = [-0.8, 0.0]
+hold = 23
+
+[[input]]
+frame = 30
+buttons = ["attack"]
+stick = [0.5, 0.0]
+
+[[at]]
+frame = 30
+state = "ATTACK"
+attack = "FTILT"
+state_frame = 0
+
+[[at]]
+frame = 37
+window = 1
+"p2.state" = "IDLE"
+"p2.damage" = 0
+"p2.hitpause" = 0
+
+[[expect]]
+frame = 38
+"p2.state" = "IDLE"
+"p2.damage" = 0
+
+[[at]]
+frame = 38
+attack = "FTILT"
+window = 1
+hitpause = 0
+"p2.hitpause" = 0

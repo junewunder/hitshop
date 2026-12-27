@@ -12,6 +12,7 @@ use support::Fork;
 fn checkout() -> Fork {
     let fork = Fork::new();
     fork.copy("characters/clairen", "characters/clairen");
+    fork.copy("characters/armando", "characters/armando");
     fork.copy("tests/diagnostics/out", "out");
     fork.git(&["init", "-b", "main"]);
     fork.write(".gitignore", ".wf/\nout/\n");
@@ -182,6 +183,19 @@ fn mcp_serves_native_examples_and_refuses_outside_paths() {
         false,
     );
     assert!(sample.contains("TIPPER_STUN") && sample.contains("307.92"));
+    for (name, state) in [
+        ("tipper_miss", "IDLE"),
+        ("tipper_shield", "SHIELD_STUN"),
+        ("tipper_hit", "HITSTUN_MEDIUM"),
+    ] {
+        let captured = server.call(
+            "frame_sample",
+            json!({"character":"clairen","move":name,"frame":38}),
+            false,
+        );
+        assert!(captured.contains(&format!(r#""p2.state": "{state}""#)));
+        assert!(captured.contains(r#""sim_tick": 278"#));
+    }
     assert!(
         server
             .call(

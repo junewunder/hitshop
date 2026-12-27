@@ -24,3 +24,7 @@ flipbook = "/Game/ModContent/3752556104/UnrealAssets/Flipbooks/PFB_Hodan2_grab"
 scale = 2.5
 width_cm = 560
 center_cm = [75, 110]
+
+[play]
+data = "/Game/ModContent/3752556104/UnrealAssets/CD_Hodan2"
+palette = "Mod_3752556104_CS_Hod_Default_Neutral"
