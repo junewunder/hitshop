@@ -221,10 +221,15 @@ fn symlinks_cannot_make_local_files_into_mcp_evidence() {
     let fork = checkout();
     let private = tempfile::tempdir().unwrap();
     let secret = private.path().join("report.json");
-    std::fs::write(&secret, r#"{"status":"private"}"#).unwrap();
+    // A word such as "private" also occurs in ordinary macOS temporary paths.
+    let marker = uuid::Uuid::new_v4().to_string();
+    std::fs::write(&secret, json!({"status":marker}).to_string()).unwrap();
     symlink(private.path(), fork.path("out/escape")).unwrap();
     symlink(&secret, fork.path("characters/alpha/traces/escape.json")).unwrap();
-    fork.write(".local/trace.json", r#"[{"frame":8,"note":"private"}]"#);
+    fork.write(
+        ".local/trace.json",
+        json!([{"frame":8,"note":marker}]).to_string(),
+    );
     symlink(
         fork.path(".local/trace.json"),
         fork.path("characters/alpha/traces/redirect.json"),
@@ -258,7 +263,10 @@ fn symlinks_cannot_make_local_files_into_mcp_evidence() {
             true,
         ),
     ] {
-        assert!(!text.contains("private"));
+        assert!(!text.contains(&marker), "returned protected file contents");
+        for dir in [private.path(), fork.0.path()] {
+            assert!(!text.contains(dir.to_str().unwrap()), "{text}");
+        }
     }
 }
 

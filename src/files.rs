@@ -111,19 +111,22 @@ fn resolve(root: &Path, name: &Path, allow_internal_links: bool) -> Result<PathB
             && name
                 .components()
                 .all(|part| matches!(part, Component::Normal(_) | Component::CurDir)),
-        "path outside {}: {}",
-        root.display(),
+        "expected a relative path without parent components: {}",
         name.display()
     );
     let path = root.join(name);
     let real = path
         .canonicalize()
-        .with_context(|| path.display().to_string())?;
+        .with_context(|| name.display().to_string())?;
     let base = root.canonicalize()?;
     ensure!(
-        real.starts_with(&base) && (allow_internal_links || real == base.join(name)),
-        "path outside {}: {}",
-        root.display(),
+        real.starts_with(&base),
+        "path outside the allowed directory: {}",
+        name.display()
+    );
+    ensure!(
+        allow_internal_links || real == base.join(name),
+        "redirected path: {}",
         name.display()
     );
     Ok(path)
