@@ -1,0 +1,9 @@
+.venv/
+.wf/
+.local/
+/out/
+__pycache__/
+*.pyc
+*.egg-info/
+.ruff_cache/
+*.blend[0-9]*
