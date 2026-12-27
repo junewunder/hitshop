@@ -1,6 +1,8 @@
 # Build and check a rig
 
-Use your own rig and put Blender on your PATH or set its location below.
+Use your own rig and put Blender on your PATH or set its location below. The adapter has been tested with Blender 5.2.2.
+
+With no IDs, `build` and `drill` select characters with a rig unless their manifests set `manual_build = true`. An explicit ID always attempts that project.
 
 For local settings, create `.local/config.toml` at the repository root. Leave out any lines you don't need.
 
@@ -11,7 +13,7 @@ kit = 'C:\R2ModKit'
 
 ## Share assets between characters
 
-Put your rig in `.local/spring.blend`. Create `shared/spring.toml` and match the following names to your scene.
+Save a copy of your rig as `.local/spring.blend` to keep the model out of Git. Create the `shared` directory and save this declaration as `shared/spring.toml`. Match the armature, action and bone names to your scene. The source path is relative to the repository root.
 
 ```toml
 source = ".local/spring.blend"
@@ -32,13 +34,15 @@ articles = []
 clips = 1
 ```
 
-Run `hitshop build spring`. A second character can use the same rig declaration. List dependencies such as linked libraries, textures and source files explicitly in `shared`. For a subset of the scene, add `collection = "CollectionName"` to the rig TOML. A rig can also point to a GLB file. GLB import is experimental. Use a 60 Hz action, one root, and meshes bound to the named armature. This workflow exports one action per manifest.
+Run `hitshop build spring`. Open `preview.png` in the printed run folder to check the mesh at the start, middle and end of the take. A second character can use the same rig declaration. Hitshop hashes the source automatically. List additional shared dependencies such as linked libraries and textures in `shared`.
 
-Hitshop checks vertex weights, required bones, the FBX skin binding and the reimported action length. It compares each bone's position and orientation on every sampled frame. The JSON identifies the worst bone and frame. The adapter disconnects joints on its temporary reimport because Blender can otherwise suppress translation on coincident joints. It leaves your source file alone.
+Use a 60 Hz action, one root, and meshes bound to the named armature. For a subset of the scene, add `collection = "CollectionName"` to the rig TOML. This workflow exports one action per manifest. GLB import is experimental.
+
+Hitshop checks vertex weights, required bones, the FBX skin binding and the reimported action length. It compares each bone's position and orientation on every sampled frame. `rig.json` identifies the worst bone and frame. `trace.json` contains each sample's maximum position error in centimeters and rotation error in degrees. You can replay that smaller file with `hitshop test CHARACTER --move MOVE --trace PATH/TO/trace.json`. The adapter disconnects joints on its temporary reimport because Blender can otherwise suppress translation on coincident joints. It leaves your source file alone.
 
 ## Dependencies and rebuilds
 
-- `hitshop plan shared/spring.toml` lists the affected characters. Add `depends = ["opponent"]` to a manifest to include an opponent's inputs. The plan follows those links through the roster. Unknown paths select the full roster.
+- `hitshop plan shared/spring.toml` lists the affected characters. Add `depends = ["armando"]` to a manifest to include an opponent's inputs. The plan follows those links through the roster. Unknown paths select the full roster.
 - `hitshop build --jobs 2` runs offline exports in parallel. It checks source, tool and output hashes before reusing a result. Only successful builds replace the pointer in `out/CHARACTER/build/latest.json`.
 - Linux and macOS can also restore an earlier export from WFactory's content cache. `hitshop cache list` shows the entries. They include the FBXs, rig measurements and preview. Run logs, local paths in requests and Kit readbacks stay in the run directory. Use `--force` for a fresh export. `--kit` always exports and imports again.
 - `hitshop drill spring` compares the previous or incremental rig readback with a fresh one. The comparison covers sampled rig data. It does not assert byte-identical FBXs, textures or installed mods.

@@ -2,6 +2,28 @@
 
 Start with [an offline case](cases.md). For live evidence choose one of these paths. The adapters use local files and Unreal's Python APIs. They do not install a game modification.
 
+## Preview an attack outside play
+
+Use `hitshop pose characters/clairen/cases/ftilt.toml` in a lit editor level with Play in Editor stopped. See [the example installation steps](examples.md#recapture-a-workshop-example). The script loads the attack, places temporary actors in front of an orthographic camera and returns the windows, attachments and render samples. It leaves the level and assets unsaved.
+
+For your own project, add a table named after the move in `character.toml`. This example reads the grounded animation from the attack. Set `slot = "aerial_animation"` for an aerial clip.
+
+```toml
+[poses.jab]
+attack = "/Game/ModContent/123/UnrealAssets/Attacks/ATT_Spring_Jab"
+mesh = "/Game/ModContent/123/UnrealAssets/Skins/SK_Spring"
+width_cm = 560
+center_cm = [75, 110]
+```
+
+- The [orthographic width](https://dev.epicgames.com/documentation/en-us/unreal-engine/orthographic-camera-in-unreal-engine) covers 512 pixels. The height is 320 pixels. The camera center is in X and Z centimeters relative to the character origin. Positive X points right and positive Z points up. The grid has one numbered line every 100 cm.
+- A skeletal clip must play consecutive frames at 60 Hz, starting at clip frame 0. Add `layer_mesh` and `layer_animation` together to sample a synchronized effect separately. For Paper2D, replace `mesh` with `flipbook` and add a positive `scale`. Each window advances through its own range of sprite frames.
+- Hitshop follows the next-window links from the first window for the number of frames in the case, up to 601. Within a window, the start is inclusive and the end is exclusive. A [hitbox with zero length](https://rivals2.com/workshop/knowledge-base/miscellaneous/how-to-make-a-rivals-2-attack/) stays active for the rest of its window.
+- A pose sample sets `hit` when at least one scheduled hitbox is active. `reach_cm` is the rightmost edge including the radius and any sweep. The preview supports fixed offsets at the origin and direct bone or socket attachments. It rejects offset bones, manual interpolation, retimed skeletal clips and loops it would need to traverse.
+- The editor returns linear RGBA samples with inverse opacity. Hitshop adds the grid, saves the poses and checks any isolated layer over black. For a manual run, execute the script printed by the CLI, wait for `isolate.json` and run the printed `finish` command. The manifest and case must still match the request.
+
+The preview reads the authored windows directly. Use a playtest to check inputs, script branches, collisions, hitpause or damage.
+
 ## Play in Editor observation (experimental)
 
 With `kit` configured in [local settings](build.md), put an observation table in the character manifest. Supply the exact character names that the editor reports, in player order, and your own build identifier.
@@ -15,7 +37,7 @@ lead = 120
 
 Start a playtest, then run `hitshop capture characters/spring/cases/jab.toml`. Without a GUI launcher the command stops and prints a script path. Use the editor's Execute Python Script action to run that file on the same machine. Play the move yourself. Once it finishes, run the printed `hitshop finish` command. On Wine, use a launcher that translates host paths.
 
-This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing, hitpause, shield, hurtbox state, window, clip name and clip position. State and attack codes are strings. Clip position is the entity’s animation time in seconds multiplied by 60. It can be fractional. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. A gap blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use a custom runner for repeatable inputs or fields beyond those listed. Local smoke tests captured 60 consecutive ticks with one player and 24 with two players in a fixed-step editor.
+This observer assumes the highest numbered PIE world contains the server. It starts after the configured lead in simulation ticks. It reads position, velocity, grounded state, state and attack codes, facing, hitpause, shield, hurtbox state, window, clip name and clip position. State and attack codes are strings. Clip position is the entity’s animation time in seconds multiplied by 60. It can be fractional. Each player name must match exactly one entity. Recording can miss simulation ticks when the editor falls behind. Any missing tick blocks the case. The build label is supplied by you. The observer does not play input cards, infer hitboxes or capture screenshots. Use a custom runner for repeatable inputs or fields beyond those listed. Local smoke tests captured 60 consecutive ticks with one player and 24 with two players in a fixed-step editor.
 
 ## Export inputs for TASMaster
 

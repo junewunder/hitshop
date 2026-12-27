@@ -8,12 +8,15 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo run --locked -- test --jobs 2
 cargo run --locked -- budget
+cargo run --locked -- validate clairen --saved characters/clairen/readbacks/attacks.json
+cargo run --locked -- strip clairen ftilt --frames 7,8,9,12 --boxes
+cargo run --locked -- demo
 cargo run --locked -- standalone --check
 ```
 
 The Rust tests use temporary projects and a small Rust process that answers the Blender, Kit and live-runner contracts. They can run without a game, Blender, Python, a model or an account. The roster commands after the suite check **your fork's** characters. To review edits to cases and evidence, run `hitshop case-changes HEAD`.
 
-Edit [the viewer](../src/viewer.html) for inspector changes. Run `cargo run --locked -- standalone` to regenerate [Hitshop.html](../Hitshop.html) from the [delayed forward tilt demo](../src/demo.rs). The standalone check compares the bytes. To check the controls by hand, step from frame 8 to 9, enable Hitboxes, jump to First change (3), then First failure (8). Try Overlay, Difference, Isolated effect and two matching PNG selections.
+Edit [the viewer](../src/viewer.html) for inspector changes. Run `cargo run --locked -- standalone` to regenerate [Hitshop.html](../Hitshop.html) from the [delayed Clairen recording](../src/demo.rs). The standalone check compares the bytes. To refresh the examples, repeat the [editor captures](examples.md#recapture-a-workshop-example), review each report and copy the approved `images`, `trace.json` and any `isolated` frames to the move's `references`, `traces` and `layers` directories. Re-export the four [selected strips](examples.md#inspect-an-attack) to `docs/images/` and regenerate the standalone page. To check the controls by hand, step from frame 8 to 9, enable Hitboxes, jump to First change (2), then First failure (8). Try Overlay, Difference, Isolated effect and two matching PNG selections.
 
 ## How the factory works
 
@@ -45,21 +48,22 @@ To use the optional agent interface, point an MCP client at the installed `hitsh
 | Read-only tool | Arguments |
 | --- | --- |
 | `character_cases` | `{}` |
-| `frame_sample` | `{"character":"spring","move":"jab","frame":8}` |
+| `frame_sample` | `{"character":"clairen","move":"ftilt","frame":9}` |
 | `explain_case` | `{"report":"out/test/RUN/report.json"}` with a real run ID, or a live `result.json` |
 
-Use `run_check` for a complete check. Use `start_job` with a name and, where required, a workspace-relative target. For example, `{"name":"strip","target":"characters/spring/cases/jab.toml"}` produces a frame inspector. Call `job` with the returned ID to wait for its output.
+Use `run_check` for a complete check. Use `start_job` with a name and, where required, a workspace-relative target. For example, `{"name":"strip","target":"characters/clairen/cases/ftilt.toml"}` produces a frame inspector. Call `job` with the returned ID to wait for its output.
 
 | Job | Target | Resource |
 | --- | --- | --- |
-| strip | `characters/spring/cases/jab.toml` | Local images |
+| strip | `characters/clairen/cases/ftilt.toml` | Local images |
+| pose | `characters/clairen/cases/ftilt.toml` | Rendering editor outside play |
 | export | `characters/spring/character.toml` | Blender |
-| isolate | `characters/spring/effects/spark.toml` | Mod Kit slot |
+| isolate | `characters/clairen/effects/swipe.toml` | Mod Kit slot |
 | capture | A case with a configured runner or observer | Mod Kit |
-| drill | Whole roster, omit target | Blender |
+| drill | Default rigs, omit target | Blender |
 | sweep | Whole roster, omit target | Mod Kit |
 
-A targeted run covers just that item. Inspect the verdict in the artifact. For visual jobs, successfully producing a page can accompany a failing move. The [factory tests](../tests/factory.rs) exercise real JSON-RPC calls, refused targets, an operator check and a supervised job.
+Check the verdict in each job’s report. A visual job can produce a page even when the move fails its checks. The [factory tests](../tests/factory.rs) exercise real JSON-RPC calls, refused targets, an operator check and a supervised job.
 
 ## Files and exit codes
 
