@@ -64,18 +64,6 @@ hit = false"#,
         fork
     }
 
-    pub fn frames(&self) {
-        for kind in ["references", "captures"] {
-            let dir = self.path(format!("characters/alpha/{kind}/jab"));
-            fs::create_dir_all(&dir).unwrap();
-            for i in 1..=16 {
-                image::RgbaImage::new(8, 8)
-                    .save(dir.join(format!("{i:03}.png")))
-                    .unwrap();
-            }
-        }
-    }
-
     pub fn path(&self, rel: impl AsRef<Path>) -> PathBuf {
         self.0.path().join(rel)
     }

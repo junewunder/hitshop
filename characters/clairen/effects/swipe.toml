@@ -1,0 +1,5 @@
+mesh = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/SK_ClaLua_DefaultSwipe"
+animation = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/Animation/AN_ClaLua_Swipe_FTilt"
+width_cm = 620
+frames = [7, 15]
+mode = "onset"

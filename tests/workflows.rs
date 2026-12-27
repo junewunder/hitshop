@@ -15,7 +15,7 @@ fn workshop_help_and_both_json_flag_positions_work() {
     assert!(help.status.success());
     let text = String::from_utf8(help.stdout).unwrap();
     for name in [
-        "compare", "test", "strip", "isolate", "build", "capture", "--json",
+        "demo", "test", "strip", "isolate", "pose", "build", "capture", "--json",
     ] {
         assert!(text.contains(name), "{text}");
     }
@@ -179,6 +179,8 @@ fn ids_scaffolds_and_duplicates() {
         "lua",
         "references",
         "captures",
+        "layers",
+        "readbacks",
     ] {
         assert!(fork.path("characters/spring").join(dir).is_dir());
     }
@@ -354,10 +356,12 @@ fn git_diff_detects_weakened_assertions_and_new_untracked_evidence() {
         "pending='reworking'\nframes=16\n[[expect]]\nframe=1\nhit=false\ntol=2",
     );
     fork.write("characters/alpha/references/jab/1.png", "new");
+    fork.write("characters/alpha/layers/jab/1.png", "new");
+    fork.write("characters/alpha/readbacks/attacks.json", "{}");
     fs::remove_file(fork.path(EFFECT)).unwrap();
     let diff = fork.run(0, &["case-changes", "HEAD"]);
     let rows = diff["changes"].as_array().unwrap();
-    assert_eq!(rows.len(), 3);
+    assert_eq!(rows.len(), 5);
     assert_eq!(rows[0]["change"], "case edited");
     let reasons = rows[0]["review"].as_array().unwrap();
     for reason in [
@@ -369,22 +373,112 @@ fn git_diff_detects_weakened_assertions_and_new_untracked_evidence() {
         assert!(reasons.contains(&json!(reason)), "{rows:?}");
     }
     assert_eq!(rows[1]["change"], "removed");
-    assert_eq!(rows[2]["change"], "evidence");
+    assert!(rows[2..].iter().all(|row| row["change"] == "evidence"));
+    fork.write(CASE, "frames=16\n[[expect]]\nframe=1\nstate=['jab','idle']");
+    let relaxed = fork.run(0, &["case-changes", "HEAD"]);
+    let reasons = relaxed["changes"][0]["review"].as_array().unwrap();
+    assert!(reasons.contains(&json!("added state alternative at 1")));
     assert_eq!(
         fork.run(2, &["case-changes", "--", "--help"])["status"],
         "error"
     );
 }
 
+#[cfg(unix)]
 #[test]
-fn frame_sheet_makes_a_portable_report() {
+fn saved_strips_refuse_redirected_frame_folders_and_layers() {
+    use std::os::unix::fs::symlink;
     let fork = Fork::new();
-    fork.frames();
-    let strip = fork.run(0, &["strip", "alpha", "jab"]);
+    fork.copy("characters/clairen", "characters/clairen");
+    let base = fork.path("characters/clairen");
+    let reference = base.join("references/ftilt");
+    let moved = fork.path(".local/frames");
+    fs::rename(&reference, &moved).unwrap();
+    symlink(&moved, &reference).unwrap();
+    let strip = || fork.run(2, &["strip", "clairen", "ftilt"]);
+    assert_eq!(strip()["status"], "error");
+    fs::remove_file(&reference).unwrap();
+    fs::rename(&moved, &reference).unwrap();
+    let layer = base.join("layers/ftilt/009.png");
+    fs::rename(&layer, fork.path(".local/other.png")).unwrap();
+    symlink(fork.path(".local/other.png"), layer).unwrap();
+    let message = strip();
+    assert_eq!(message["status"], "error");
+    assert!(!message.to_string().contains(".local"));
+}
+
+#[test]
+fn saved_pose_and_layer_can_be_inspected_offline() {
+    let fork = Fork::empty();
+    fork.copy("characters/clairen", "characters/clairen");
+    fork.copy("characters/armando", "characters/armando");
+    let strip = fork.run(0, &["strip", "clairen", "ftilt"]);
     assert_eq!(strip["frames"], 16);
     assert!(strip["first_change"].is_null());
     assert_eq!(strip["verdict"]["status"], "pass");
     assert!(Path::new(strip["inspector"].as_str().unwrap()).is_file());
+    fork.write("onset.toml", "frames=[8,9,10]\nmode='onset'");
+    let fx = fork.run(
+        0,
+        &["particles", "onset.toml", "characters/clairen/layers/ftilt"],
+    );
+    assert_eq!(fx["first"], 8);
+    assert_eq!(fx["status"], "pass");
+}
+
+#[test]
+fn shipped_projects_replay_without_their_host_applications() {
+    let fork = Fork::empty();
+    let projects = ["armando", "clairen", "hodan"];
+    for name in projects {
+        let folder = format!("characters/{name}");
+        fork.copy(&folder, &folder);
+    }
+    let report = fork.run(0, &["test", "--jobs", "2"]);
+    assert_eq!(report["results"].as_array().unwrap().len(), 4);
+    assert_eq!(fork.run(0, &["budget"])["article_names"], 12);
+    for name in projects {
+        let saved = format!("characters/{name}/readbacks/attacks.json");
+        assert_eq!(
+            fork.run(0, &["validate", name, "--saved", &saved])["status"],
+            "pass"
+        );
+    }
+}
+
+#[test]
+fn selected_strip_is_annotated_without_altering_the_readback() {
+    let fork = Fork::new();
+    fork.copy("characters/clairen", "characters/clairen");
+    let before = fork.path("characters/clairen/references/ftilt/009.png");
+    let original = fs::read(&before).unwrap();
+    for frames in ["7,7", "9,8", "1,2,3,4,5,6,7", "17"] {
+        assert_eq!(
+            fork.run(2, &["strip", "clairen", "ftilt", "--frames", frames])["status"],
+            "error"
+        );
+    }
+    let result = fork.run(
+        0,
+        &[
+            "strip", "clairen", "ftilt", "--frames", "7,8,9,12", "--boxes",
+        ],
+    );
+    assert_eq!(result["frames"], 16);
+    assert_eq!(result["verdict"]["status"], "pass");
+    let page = image::open(result["strip"].as_str().unwrap())
+        .unwrap()
+        .into_rgba8();
+    assert_eq!(page.dimensions(), (2148, 484));
+    assert_eq!(page[(0, 0)].0, [255; 4]);
+    assert_eq!(page[(600, 75)].0, [0, 115, 53, 255]);
+    let cyan = [0, 187, 255, 255];
+    assert!(page.pixels().any(|p| p.0 == cyan));
+    let reference = image::open(fork.path("characters/clairen/references/ftilt/007.png"))
+        .unwrap()
+        .into_rgba8();
+    assert!(image::imageops::crop_imm(&page, 20, 144, 512, 320).to_image() == reference);
+    assert_eq!(fs::read(before).unwrap(), original);
 }
 
 use std::path::Path;

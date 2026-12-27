@@ -1,0 +1,15 @@
+id = "armando"
+mod = "3607712286"
+articles = ["ART_ArmLua_ArmShot", "ART_ArmLua_Bigmando", "ART_ArmLua_Minimando", "ART_ArmLua_Statue"]
+clips = 1
+
+[attacks.ATT_Arm_Ftilt]
+route = ["Startup", "Active", "Recovery"]
+frames = 38
+last_frame = { grounded_animation = 37 }
+
+[poses.ftilt]
+attack = "/Game/ModContent/3607712286/UnrealAssets/Attacks/ATT_Arm_Ftilt"
+mesh = "/Game/ModContent/3607712286/UnrealAssets/Skins/Default/SK_Arm_Default"
+width_cm = 560
+center_cm = [75, 110]

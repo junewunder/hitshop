@@ -1,0 +1,28 @@
+title = "2D Hodan / Standing grab"
+rationale = "Check the whiff route. The hand holds the same sprite for all four active frames."
+frames = 28
+
+[[input]]
+frame = 1
+buttons = ["grab"]
+
+[[expect]]
+frame = 1
+window = "Startup"
+hit = false
+
+[[expect]]
+frame = 9
+window = "Active"
+hit = true
+clip_frame = 6
+reach_cm = 130
+
+[[expect]]
+frame = 13
+window = "Recovery"
+hit = false
+
+[[at]]
+frame = 28
+clip_frame = 8

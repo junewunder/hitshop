@@ -1,0 +1,135 @@
+{
+  "ATT_Hod_Grab": {
+    "clips": {
+      "grounded_animation": {
+        "frames": 25,
+        "seconds": 0.4166666567325592
+      }
+    },
+    "windows": [
+      {
+        "key": "Startup",
+        "length": 8,
+        "cancels": []
+      },
+      {
+        "key": "Active",
+        "length": 4,
+        "cancels": [
+          "ON_GRAB"
+        ]
+      },
+      {
+        "key": "Recovery",
+        "length": 16,
+        "cancels": []
+      },
+      {
+        "key": "W4",
+        "length": 60,
+        "cancels": [
+          "ON_THROW"
+        ]
+      },
+      {
+        "key": "W5",
+        "length": 20,
+        "cancels": []
+      }
+    ]
+  },
+  "ATT_Hod_Ftilt": {
+    "clips": {
+      "grounded_animation": {
+        "frames": 59,
+        "seconds": 0.9833333492279053
+      },
+      "aerial_animation": {
+        "frames": 59,
+        "seconds": 0.9833333492279053
+      }
+    },
+    "windows": [
+      {
+        "key": "W1",
+        "length": 17,
+        "cancels": []
+      },
+      {
+        "key": "W2",
+        "length": 2,
+        "cancels": []
+      },
+      {
+        "key": "W3",
+        "length": 12,
+        "cancels": []
+      },
+      {
+        "key": "W4",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W5",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W6",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W7",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W8",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W9",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W10",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W11",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W12",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W13",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W14",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W15",
+        "length": 1,
+        "cancels": []
+      },
+      {
+        "key": "W16",
+        "length": 1,
+        "cancels": []
+      }
+    ]
+  }
+}

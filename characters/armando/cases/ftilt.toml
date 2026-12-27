@@ -1,0 +1,33 @@
+title = "Armando / Forward tilt"
+rationale = "Check the first 14 frames. The tail hitboxes should switch on together and disappear before the tail retracts."
+frames = 14
+
+[[input]]
+frame = 1
+buttons = ["attack"]
+stick = [0.5, 0.0]
+
+[[expect]]
+frame = 1
+window = "Startup"
+hit = false
+
+[[expect]]
+frame = 8
+window = "Active"
+hit = true
+hitbox_count = 3
+
+[[expect]]
+frame = 11
+window = "Recovery"
+hit = false
+
+[[at]]
+frame = 8
+reach_cm = 224.47
+tol = 0.5
+
+[[at]]
+frame = 10
+clip_frame = 9

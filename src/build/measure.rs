@@ -101,6 +101,7 @@ pub fn blender(folder: &Path, cfg: &super::RigConfig) -> Result<Value> {
     let mut worst = Worst::default();
     let mut rotation = Worst::default();
     let mut positions = Vec::new();
+    let mut trace = Vec::new();
     for (frame, (original, imported)) in source.poses.iter().zip(&clip.poses).enumerate() {
         ensure!(
             original.keys().eq(bones.iter().copied()) && original.keys().eq(imported.keys()),
@@ -108,15 +109,23 @@ pub fn blender(folder: &Path, cfg: &super::RigConfig) -> Result<Value> {
             frame + 1
         );
         let mut row = Positions::new();
+        let (mut position_error, mut rotation_error) = (0_f64, 0_f64);
         for (bone, &(point, quat)) in original {
             let (other, q) = imported[bone];
             let cm = point.map(|v| v * source.scale);
-            note(&mut worst, distance(cm, other), bone, frame + 1);
-            note(&mut rotation, degrees(quat, q)?, bone, frame + 1);
+            let (offset, turn) = (distance(cm, other), degrees(quat, q)?);
+            note(&mut worst, offset, bone, frame + 1);
+            note(&mut rotation, turn, bone, frame + 1);
+            position_error = position_error.max(offset);
+            rotation_error = rotation_error.max(turn);
             row.insert(bone.clone(), cm);
         }
+        // Share a regression trace without publishing any pose, bone or mesh data.
+        trace.push(json!({"frame":frame+1, "clip_frame":frame,
+            "position_error_cm": position_error, "rotation_error_deg": rotation_error}));
         positions.push(row);
     }
+    write(&folder.join("trace.json"), &trace)?;
     let report = json!({"positions":positions,"frames":positions.len(),"fps":60,"bones":bones,
         "worst_cm":worst,"worst_degrees":rotation,"blender":source.blender});
     write(&folder.join("rig.json"), &report)?;

@@ -1,6 +1,12 @@
 //! Compare decoded pixels, including RGB underneath zero alpha. Never resample
 //! the evidence. Only the contact sheet gets thumbnails.
 mod effect;
+mod highlight;
+mod hitbox;
+pub(crate) mod label;
+pub use highlight::highlight;
+mod rig;
+pub use rig::rig_plots;
 mod sheet;
 pub use effect::{Effect, visibility};
 
@@ -17,8 +23,28 @@ use serde_json::{Value, json};
 use tempfile::NamedTempFile;
 
 use crate::cases::samples;
-use crate::files::{digest, hash, relative, stem, text, write};
+use crate::files::{digest, direct, hash, relative, stem, text, write};
 use crate::host;
+
+/// Only numbered frames belonging to the selected character can become
+/// evidence in a targeted job. Explicit comparisons can still use any folder.
+pub fn evidence(base: &Path, kind: &str, action: &str) -> Result<PathBuf> {
+    let rel = Path::new(kind).join(action);
+    let path = base.join(&rel);
+    if path.try_exists()? {
+        direct(base, &rel)?;
+        for entry in fs::read_dir(&path)? {
+            let name = entry?.file_name();
+            if Path::new(&name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("png"))
+            {
+                direct(&path, Path::new(&name))?;
+            }
+        }
+    }
+    Ok(path)
+}
 
 fn frames(root: &Path) -> Result<BTreeMap<u32, PathBuf>> {
     let mut frames = BTreeMap::new();
@@ -80,6 +106,7 @@ fn embed(image: &RgbaImage, out: &mut impl Write) -> Result<()> {
     Ok(())
 }
 
+#[derive(Default)]
 struct Difference {
     changed: u64,
     bounds: Option<[u32; 4]>,
@@ -176,13 +203,20 @@ impl Comparison<'_> {
         let mut html = BufWriter::new(&mut file);
         write!(html, "{head}{{\"assets\":[")?;
         for (i, (&frame, path)) in a.iter().enumerate() {
-            let (left, reference) = rgba(path)?;
             let (right, candidate) = rgba(&b[&frame])?;
+            let pair = if self.single { None } else { Some(rgba(path)?) };
+            let (left, reference) = pair
+                .as_ref()
+                .map_or((&right, &candidate), |(im, sha)| (im, sha));
             ensure!(
                 *size.get_or_insert(left.dimensions()) == left.dimensions(),
                 "frame {frame}: canvas size changed"
             );
-            let diff = delta(&left, &right)?;
+            let diff = if self.single {
+                Difference::default()
+            } else {
+                delta(left, &right)?
+            };
             if diff.changed > 0 {
                 first_change.get_or_insert(frame);
             }
@@ -192,11 +226,19 @@ impl Comparison<'_> {
                 html.write_all(b",")?;
             }
             html.write_all(b"[")?;
-            embed(&left, &mut html)?;
+            if self.single {
+                html.write_all(b"null")?;
+            } else {
+                embed(left, &mut html)?;
+            }
             html.write_all(b",")?;
             embed(&right, &mut html)?;
             html.write_all(b",")?;
-            embed(&diff.pixels, &mut html)?;
+            if self.single {
+                html.write_all(b"null")?;
+            } else {
+                embed(&diff.pixels, &mut html)?;
+            }
             if let Some(layer) = &fx {
                 let (effect, sha) = rgba(&layer[&frame])?;
                 ensure!(
@@ -207,9 +249,18 @@ impl Comparison<'_> {
                 html.write_all(b",")?;
                 embed(&effect, &mut html)?;
             }
+            if let Some(mask) = hitbox::overlay(&row["sample"], right.dimensions())
+                .with_context(|| format!("hitboxes on frame {frame}"))?
+            {
+                if fx.is_none() {
+                    html.write_all(b",null")?;
+                }
+                html.write_all(b",")?;
+                embed(&mask, &mut html)?;
+            }
             html.write_all(b"]")?;
             rows.push(row);
-            sheet.add(&right, frame, diff.changed);
+            sheet.add(&right, frame, (!self.single).then_some(diff.changed));
             if (i + 1) % 24 == 0 || i + 1 == a.len() {
                 sheet.save(out, i / 24 + 1)?;
             }
@@ -249,9 +300,15 @@ pub fn inspector(folder: &Path, data: &Value, open: bool) -> Result<Value> {
     if open {
         open::that_detached(&path)?;
     }
-    Ok(
-        json!({"status":"ready","inspector":path,"frames":frames,"first_change":data["first_change"],"verdict":data["verdict"]}),
-    )
+    let mut result = json!({"status":"ready","inspector":path,"frames":frames,"first_change":data["first_change"],"verdict":data["verdict"]});
+    if data["single"] == true {
+        result["single"] = json!(true);
+    }
+    let strip = folder.join("strip.png");
+    if strip.is_file() {
+        result["strip"] = json!(strip.canonicalize()?);
+    }
+    Ok(result)
 }
 
 pub fn lossless(images: &Path, folder: &Path, root: &Path) -> Result<Value> {

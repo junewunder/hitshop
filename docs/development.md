@@ -8,11 +8,12 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo run --locked -- test --jobs 2
 cargo run --locked -- budget
+cargo run --locked -- standalone --check
 ```
 
 The Rust tests use temporary projects and a small Rust process that answers the Blender, Kit and live-runner contracts. They can run without a game, Blender, Python, a model or an account. The roster commands after the suite check **your fork's** characters. To review edits to cases and evidence, run `hitshop case-changes HEAD`.
 
-Edit `src/viewer.html` for inspector changes. Each comparison embeds the viewer in its report.
+Edit [the viewer](../src/viewer.html) for inspector changes. Run `cargo run --locked -- standalone` to regenerate [Hitshop.html](../Hitshop.html) from the [delayed forward tilt demo](../src/demo.rs). The standalone check compares the bytes. To check the controls by hand, step from frame 8 to 9, enable Hitboxes, jump to First change (3), then First failure (8). Try Overlay, Difference, Isolated effect and two matching PNG selections.
 
 ## How the factory works
 
@@ -32,9 +33,10 @@ hitshop run-check roster
 hitshop run-check regression
 hitshop run-check format
 hitshop run-check lint
+hitshop run-check inspector
 ```
 
-`workspace` reads the manifests and lists cases. `cases` checks every recorded move, `roster` checks article declarations, and `regression` runs the Rust suite. The other two check formatting and run Clippy. WFactory tracks changed files. Use `--restart` with a check when inputs outside Git have changed. `hitshop help` lists the full factory interface. WFactory reserves `changes --after NUMBER` for its own release notes.
+`workspace` reads the manifests and lists cases. `cases` checks every recorded move, `roster` checks article declarations, and `regression` runs the Rust suite. The other three verify formatting, Clippy and the standalone page. WFactory tracks changed files. Use `--restart` with a check when inputs outside Git have changed. `hitshop help` lists the full factory interface. WFactory reserves `changes --after NUMBER` for its own release notes.
 
 ### MCP tools and jobs
 

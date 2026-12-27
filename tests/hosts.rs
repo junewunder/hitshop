@@ -43,6 +43,14 @@ fn main() {
                     gui();
                     Ok(())
                 }),
+                Trial::test("preview_saves_and_validates_the_editor_readback", || {
+                    preview();
+                    Ok(())
+                }),
+                Trial::test("default_build_omits_manual_and_non_rig_projects", || {
+                    default_build();
+                    Ok(())
+                }),
                 Trial::test("blender_measurement_failures", || {
                     bad_exports();
                     Ok(())
@@ -142,6 +150,24 @@ fn editor(script: &Path, dir: &Path) {
                 &json!({"namespace":request["namespace"],"bones":["Base","Hand"],"intervals":1,"seconds":1./60.,"samples":samples}),
             );
         }
+        "isolate" if request["kind"] == "pose" => {
+            assert_eq!(request["first_frame"], 0);
+            assert_eq!(request["last_frame"], 0);
+            assert_eq!(request["slot"], "grounded_animation");
+            let clear = [0_f32, 0., 0., 1.].map(f32::to_le_bytes).concat();
+            let mut raw = clear.repeat(512 * 320);
+            raw[0..4].copy_from_slice(&1_f32.to_le_bytes());
+            raw[12..16].copy_from_slice(&0_f32.to_le_bytes());
+            fs::write(dir.join("0000.f32"), &raw).unwrap();
+            fs::write(dir.join("layer-0000.f32"), clear.repeat(512 * 320)).unwrap();
+            write(
+                &dir.join("isolate.json"),
+                &json!({"preview":{
+                    "clip":"Test","frames":1,"seconds":1./60.,"shapes":[],"positions":{},
+                    "windows":[{"key":"Start","next":"","length":1,"start":0,"span":1,"boxes":[]}]
+                }}),
+            );
+        }
         "isolate" => {
             assert_eq!(request["first_frame"], 0);
             assert_eq!(request["last_frame"], 1);
@@ -190,6 +216,12 @@ fn cache() {
     assert_eq!(first["run"], second["run"]);
     assert_eq!(second["cached"], true);
     let folder = fork.path(first["folder"].as_str().unwrap());
+    let trace = read(&folder.join("trace.json"));
+    assert_eq!(
+        trace[1],
+        json!({"frame":2,"clip_frame":1,"position_error_cm":0.,"rotation_error_deg":0.})
+    );
+    assert!(first["outputs"]["trace.json"].is_string());
     fs::remove_file(folder.join("clip.fbx")).unwrap();
     let repaired = build(&fork);
     assert_ne!(first["run"], repaired["run"]);
@@ -347,6 +379,81 @@ fn gui() {
         fork.run(2, &["finish", "characters/alpha/cases/jab.toml"])["status"],
         "error"
     );
+}
+
+fn default_build() {
+    let fork = Fork::new();
+    install(&fork, "");
+    fork.write(
+        "characters/other/character.toml",
+        "id='other'\nmanual_build=true\nrig='jab.toml'\nshared=['jab.toml']",
+    );
+    fork.write("characters/plain/character.toml", "id='plain'");
+    for command in ["build", "drill"] {
+        let result = fork.run(0, &[command, "--jobs", "2"]);
+        assert_eq!(result["results"].as_array().unwrap().len(), 1);
+        assert_eq!(result["results"][0]["character"], "alpha");
+    }
+    assert_eq!(
+        fork.run(0, &["build", "other"])["results"][0]["character"],
+        "other"
+    );
+    assert_eq!(
+        fork.run(2, &["build", "plain"])["results"][0]["status"],
+        "blocked"
+    );
+}
+
+fn preview() {
+    let fork = Fork::new();
+    install(&fork, "kit='kit'\ngui_runner=[$EXE,'editor']");
+    fork.write(
+        "characters/alpha/character.toml",
+        r#"
+        id="alpha"
+        [poses.jab]
+        attack="/Game/Attack"
+        mesh="/Game/Mesh"
+        layer_mesh="/Game/Layer"
+        layer_animation="/Game/Swipe"
+        width_cm=512
+        center_cm=[0,100]
+    "#,
+    );
+    fork.write(
+        CASE,
+        "frames=1\n[[at]]\nframe=1\nvisible=false\nhit=false\nwindow='Start'",
+    );
+    let r = fork.run(0, &["pose", CASE]);
+    assert_eq!(r["mode"], "pose");
+    let folder = r["folder"].as_str().unwrap();
+    let run = fork.path(folder);
+    let photo = image::open(run.join("images/001.png"))
+        .unwrap()
+        .into_rgba8();
+    assert_eq!(photo[(0, 0)].0, [255, 0, 0, 255]);
+    assert_eq!(photo[(256, 50)].0, [110, 101, 207, 255]);
+    let report = read(&run.join("report.json"));
+    assert_eq!(report["frames"][0]["sample"]["lit_pixels"], 0);
+    assert_eq!(report["single"], true);
+    assert_eq!(report["layer"], true);
+    assert_eq!(fork.run(0, &["finish", folder]), r);
+    fs::write(run.join("0000.f32"), [0; 12]).unwrap();
+    let invalid = fork.run(2, &["finish", folder]);
+    assert!(invalid["reason"].as_str().unwrap().contains("dimensions"));
+    fork.write(CASE, "frames=1\n[[at]]\nframe=1\nhit=true");
+    let stale = fork.run(2, &["finish", folder]);
+    assert!(
+        stale["reason"]
+            .as_str()
+            .unwrap()
+            .contains("changed during capture")
+    );
+    fork.write(
+        EFFECT,
+        "kind='pose'\nframes=[1]\nmesh='test'\nanimation='sample'",
+    );
+    assert_eq!(fork.run(2, &["isolate", EFFECT])["status"], "error");
 }
 
 fn bad_exports() {

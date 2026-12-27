@@ -28,10 +28,12 @@ pub struct Character {
     pub shared: Vec<PathBuf>,
     pub depends: Vec<String>,
     pub rig: Option<PathBuf>,
+    pub manual_build: bool,
     pub articles: Option<Vec<String>>,
     pub clips: u64,
     pub observe: Option<Value>,
     pub attacks: BTreeMap<String, AttackRule>,
+    pub poses: BTreeMap<String, crate::pose::Setup>,
 }
 
 impl Character {
@@ -250,6 +252,8 @@ pub fn scaffold(root: &Path, name: &str) -> Result<Value> {
         "lua",
         "references",
         "captures",
+        "layers",
+        "readbacks",
     ] {
         fs::create_dir(dir.join(subdir))?;
     }

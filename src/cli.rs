@@ -17,6 +17,22 @@ use crate::{build, cases, demo, history, images, quality, runtime, tas};
 struct Empty {}
 
 #[derive(Args)]
+struct Demo {
+    #[arg(value_parser = ["clairen"])]
+    character: Option<String>,
+    /// Open the inspector in the default browser.
+    #[arg(long)]
+    open: bool,
+}
+
+#[derive(Args)]
+struct Standalone {
+    /// Fail if the committed Hitshop.html is out of date. Write nothing.
+    #[arg(long)]
+    check: bool,
+}
+
+#[derive(Args)]
 struct Compare {
     before: PathBuf,
     after: PathBuf,
@@ -35,6 +51,12 @@ struct Strip {
     character: String,
     #[arg(value_name = "MOVE")]
     action: String,
+    /// Also write a one-row PNG of up to six selected frames, e.g. 7,8,10,12.
+    #[arg(long, value_delimiter = ',')]
+    frames: Vec<u32>,
+    /// Draw hitboxes from the trace on the selected PNG only.
+    #[arg(long, requires = "frames")]
+    boxes: bool,
     #[arg(long)]
     open: bool,
 }
@@ -87,7 +109,7 @@ struct Plan {
 
 #[derive(Args)]
 struct Batch {
-    /// Character IDs, or omit to select the whole roster.
+    /// Omit for the full roster. Build and drill default to rigs without manual_build.
     characters: Vec<String>,
     /// Parallel characters. The Mod Kit and live runner stay serial.
     #[arg(long, default_value = "1")]
@@ -168,6 +190,7 @@ macro_rules! commands {
 }
 
 commands! {
+    Demo(Demo) => "demo", "Inspect a deliberately delayed Clairen forward tilt";
     Compare(Compare) => "compare", "Pair two numbered PNG directories and measure each change";
     Strip(Strip) => "strip", "Inspect a saved case and its reference and candidate frames";
     Inspect(Inspect) => "inspect", "Open a previously generated inspector";
@@ -186,12 +209,14 @@ commands! {
     Drill(Batch) => "drill", "Compare incremental and fresh rig readback";
     Sweep(Batch) => "sweep", "Record all selected cases with the configured runtime";
     Capture(File) => "capture", "Record one case with a local runtime or PIE observer";
+    Pose(File) => "pose", "Sample a Mod Kit attack and its hitbox attachments outside play";
     Finish(File) => "finish", "Judge a manually returned editor capture";
     Particles(Particles) => "particles", "Judge visibility in isolated PNGs";
     Isolate(File) => "isolate", "Render and inspect a single effect";
     Export(File) => "export", "Build one character by manifest path";
     Sheet(File) => "sheet", "Generate a frame inspector by case path";
     Review(Review) => "review", "Record or inspect a decision on a report";
+    Standalone(Standalone) => "standalone", "Regenerate or check the browser-only Hitshop.html";
 }
 
 #[derive(clap::Parser)]
@@ -217,7 +242,7 @@ pub fn workshop_help() -> Option<ExitCode> {
     }
     let result = Cli::command()
         .disable_help_subcommand(true)
-        .after_help("Try  hitshop test --jobs 2\nUse  hitshop help  for all WFactory commands, including describe, run-check and mcp.")
+        .after_help("Try  hitshop demo --open  or  hitshop test --jobs 2\nUse  hitshop help  for all WFactory commands, including describe, run-check and mcp.")
         .print_help();
     Some(if result.is_ok() {
         ExitCode::SUCCESS
@@ -245,6 +270,12 @@ pub fn windows() -> ExitCode {
 fn execute(action: Action, root: &Path, state: &Path) -> Result<Value> {
     let ws = || Workspace::load(root);
     match action {
+        Action::Demo(a) => {
+            let folder = output(root, &["demo"])?;
+            let data = demo::demo(&folder)?;
+            images::inspector(&folder, &data, a.open)
+        }
+        Action::Standalone(a) => demo::standalone(root, a.check),
         Action::Compare(a) => {
             let folder = output(root, &["compare"])?;
             let trace: Vec<Value> = a
@@ -263,9 +294,9 @@ fn execute(action: Action, root: &Path, state: &Path) -> Result<Value> {
         }
         Action::Strip(a) => {
             let path = Target::Case.path(slug(&a.character)?, slug(&a.action)?);
-            demo::sheet(&ws()?, &path, a.open)
+            demo::sheet(&ws()?, &path, a.open, &a.frames, a.boxes)
         }
-        Action::Sheet(a) => demo::sheet(&ws()?, &a.path, false),
+        Action::Sheet(a) => demo::sheet(&ws()?, &a.path, false, &[], false),
         Action::Inspect(a) => {
             let folder = if a.report.is_dir() {
                 a.report
@@ -294,6 +325,7 @@ fn execute(action: Action, root: &Path, state: &Path) -> Result<Value> {
         Action::Plan(a) => Ok(json!({"affected":ws()?.affected(&a.paths)?})),
         Action::Particles(a) => images::visibility(&a.images, &read(&a.rule)?),
         Action::Capture(a) => runtime::capture(&ws()?, &a.path),
+        Action::Pose(a) => crate::pose::record(&ws()?, &a.path),
         Action::Finish(a) => runtime::finish(&ws()?, &a.path),
         Action::Isolate(a) => runtime::isolate(&ws()?, &a.path),
         Action::Export(a) => {
@@ -387,7 +419,17 @@ impl Batch {
         serial: bool,
         run: impl Fn(&str) -> Result<Vec<Value>> + Sync,
     ) -> Result<Value> {
-        let names = self.names(ws)?;
+        let mut names = self.names(ws)?;
+        if self.characters.is_empty() && matches!(op, "build" | "drill") {
+            names.retain(|name| {
+                let cfg = &ws.roster[*name];
+                cfg.rig.is_some() && !cfg.manual_build
+            });
+            ensure!(
+                !names.is_empty(),
+                "no default rigs to {op}. Specify a character ID"
+            );
+        }
         let count = if serial {
             1
         } else {
@@ -480,18 +522,25 @@ fn human(data: &Value) -> String {
         return lines.join("\n");
     }
     if let Some(path) = data["inspector"].as_str() {
-        let mut lines = vec![format!(
-            "{} frames · first visual change {}",
-            data["frames"],
-            data["first_change"]
-                .as_u64()
-                .map_or_else(|| "none".into(), |n| format!("on frame {n}"))
-        )];
+        let mut lines = vec![if data["single"] == true {
+            format!("{} frames", data["frames"])
+        } else {
+            format!(
+                "{} frames · first visual change {}",
+                data["frames"],
+                data["first_change"]
+                    .as_u64()
+                    .map_or_else(|| "none".into(), |n| format!("on frame {n}"))
+            )
+        }];
         if let Some(status) = data["verdict"]["status"].as_str() {
             lines.push(format!("Verdict {status}"));
         }
         if let Some(first) = data["verdict"]["failures"].get(0) {
             lines.push(failure(first));
+        }
+        if let Some(strip) = data["strip"].as_str() {
+            lines.push(strip.into());
         }
         lines.push(path.into());
         return lines.join("\n");

@@ -37,6 +37,7 @@ pub fn factory() -> Result<Factory> {
             ],
             15,
         ),
+        ("inspector", vec![&exe, "standalone", "--check"], 2),
     ] {
         factory = factory.operator_check(RunCheck {
             name: name.into(),
@@ -54,6 +55,7 @@ pub fn factory() -> Result<Factory> {
         ("strip", "sheet", None, 2),
         ("export", "export", Some("blender"), 15),
         ("capture", "capture", Some("modkit"), 45),
+        ("pose", "pose", Some("modkit"), 30),
         ("isolate", "isolate", Some("modkit"), 30),
         ("drill", "drill", Some("blender"), 60),
         ("sweep", "sweep", Some("modkit"), 120),
@@ -70,6 +72,7 @@ pub fn factory() -> Result<Factory> {
     for (job, kind, description) in [
         ("strip", Target::Case, "characters/ID/cases/MOVE.toml"),
         ("capture", Target::Case, "characters/ID/cases/MOVE.toml"),
+        ("pose", Target::Case, "characters/ID/cases/MOVE.toml"),
         ("export", Target::Manifest, "characters/ID/character.toml"),
         (
             "isolate",

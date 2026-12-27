@@ -1,25 +1,38 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hitshop · Frame inspector</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101215;color:#eef1ee;font:15px system-ui;--lime:#c0fa72;--orange:#ff9868;--line:#33383e}
-main{max-width:1540px;margin:auto;padding:0 4vw 40px}header,.bar,nav,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{height:70px;border-bottom:1px solid var(--line)}strong{font:bold italic 26px system-ui;letter-spacing:-1.5px}header b{background:var(--lime);color:#111;padding:4px 8px;transform:skew(-12deg);font-size:18px}
-small,label,dt{color:#aab1b7;font:12px monospace;letter-spacing:.06em;text-transform:uppercase}header small{margin-left:auto}
-.bar{justify-content:space-between;margin:27px 0 20px}h1{margin:0 0 6px;font-size:clamp(23px,3vw,36px);letter-spacing:-.04em}
-button,select{background:#202429;color:inherit;border:1px solid #393f45;border-radius:6px;padding:9px 13px;font:600 14px system-ui;cursor:pointer}
-button:hover,button:focus-visible,button.active{border-color:var(--lime);color:var(--lime)}button.primary{background:var(--lime);color:#101215}
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui;color:#000;background:#fff;--line:#c7c7c7;--change:#b54400;--active:#007335}
+main{max-width:1540px;margin:auto;padding:0 3vw 36px}
+header,.bar,nav,.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{padding:12px 0;border-bottom:1px solid var(--line)}header strong{font-size:20px}header button{margin-left:auto}
+small,label,dt{font-size:14px}
+.bar{justify-content:space-between;margin:18px 0}h1{margin:0 0 4px;font-size:clamp(21px,2.2vw,30px)}
+button,select{background:white;color:inherit;border:1px solid #999;border-radius:3px;padding:8px 12px;font:500 14px system-ui;cursor:pointer}
+button:hover{border-color:black;background:#f0f0f0}button:focus-visible,select:focus-visible{outline:2px solid #000;outline-offset:2px}
+button.active,button.primary{border-color:#000;box-shadow:inset 0 0 0 1px #000;font-weight:700}button:disabled{color:#777;cursor:default}
 #views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
-figure{margin:0;background:#191d21;border:1px solid var(--line);border-radius:9px;overflow:hidden}figcaption{padding:13px 16px;display:flex;justify-content:space-between;font-weight:600}
-.stage{position:relative;background-color:#15181c;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:24px 24px}
-img{display:block;width:100%;object-fit:contain;image-rendering:pixelated}.stage img{height:clamp(230px,33vh,450px)}.over{position:absolute;inset:0;opacity:.5}
-.controls{margin:20px 0}output{color:var(--lime);font:700 19px monospace}input{flex:1;min-width:90px;accent-color:var(--lime)}
-#rail{display:flex;overflow:auto;gap:5px;padding-bottom:9px}#rail button{padding:0;width:90px;flex:none;font:12px monospace;overflow:hidden}#rail img{height:61px}#rail span{display:block;border-top:3px solid var(--line);padding:6px}#rail .changed span{border-color:var(--orange)}#rail .active span{background:var(--lime);color:#101215}
-dl{display:flex;flex-wrap:wrap;gap:18px 32px;margin:16px 0;padding:18px 0;border-block:1px solid var(--line)}dd{margin:6px 0 0;font:16px monospace;max-width:80vw;overflow-wrap:anywhere}#note{color:var(--orange)}[hidden]{display:none!important}
-dialog{max-width:min(500px,95vw);background:#1c2025;color:inherit;border:1px solid var(--line);border-radius:14px;padding:24px}
-dialog::backdrop{background:#080a0ed9}dialog label{display:block;margin:20px 0}dialog input{display:block;margin:8px 0;width:100%}dialog p{line-height:1.5;color:#bbc1c8}#error{color:var(--orange)}
+figure{margin:0;min-width:0}figcaption{padding:6px 0;display:flex;justify-content:space-between;font-weight:600}
+.stage{position:relative;background:#fff}
+img{display:block;width:100%;object-fit:contain}.stage img{height:clamp(185px,32vh,440px)}.over,.boxes{position:absolute;inset:0}.over{opacity:.5}
+.controls{margin:16px 0}output{font-size:17px;font-weight:600}output,#rail,dd,td{font-variant-numeric:tabular-nums}
+input{flex:1;min-width:90px;accent-color:#111}
+#rail{display:flex;overflow:auto;gap:5px;padding:3px 3px 8px}
+#rail button{padding:0;width:90px;flex:none;font-size:14px;overflow:hidden}
+#rail img{height:56px}#rail span{display:block;border-top:3px solid var(--line);padding:5px}
+#rail .changed span{border-color:var(--change)}#rail .active{outline:2px solid #000;outline-offset:0}
+#rail .attacking span,dd.attacking{color:var(--active);font-weight:700}
+#rail .attacking:not(.changed) span{border-color:var(--active)}
+dl{display:flex;flex-wrap:wrap;gap:14px 28px;margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
+dd{margin:3px 0 0;font-weight:600;max-width:85vw;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}#measurement{overflow:auto}
+#note{font-weight:600}#note.failure,#error.failure{color:var(--change)}[hidden]{display:none!important}
+dialog{width:min(500px,95vw);color:inherit;border:1px solid #555;border-radius:4px;padding:24px}
+dialog::backdrop{background:#0008}dialog label{display:block;margin:20px 0}dialog input{display:block;margin:8px 0;width:100%}dialog p{line-height:1.5}
 </style>
 <main>
-<header><b>H</b><strong>Hitshop</strong><small>Frame inspector</small><button id="load">Open PNGs</button></header>
+<header><strong>Hitshop</strong><small>Frame inspector</small><button id="load">Open PNGs</button></header>
 <dialog aria-labelledby="choose-title"><h2 id="choose-title">Compare your own frames</h2>
 <p>Choose two sets of numbered PNGs at the same scale. Filenames must end in a frame number, like jab-008.png.</p>
 <label>Reference<input type="file" accept="image/png" id="a" multiple></label>
@@ -30,7 +43,7 @@ dialog::backdrop{background:#080a0ed9}dialog label{display:block;margin:20px 0}d
 <div class="bar"><div><h1></h1><small id="info"></small></div><nav><button class="active">Compare</button><button>Overlay</button><button>Difference</button><button id="layer">Isolated effect</button></nav></div>
 <div id="views"></div>
 <div class="controls"><button id="prev" aria-label="Previous frame">←</button><button class="primary" id="play">Play</button><button id="next" aria-label="Next frame">→</button><output></output><input id="seek" type="range" min="0" value="0" aria-label="Frame"><select aria-label="Playback speed"><option>6 fps</option><option selected>12 fps</option><option>30 fps</option><option>60 fps</option></select><button id="boxes" aria-pressed="false">Hitboxes</button><button id="miss">First failure</button><button id="jump">First change</button></div>
-<div id="rail"></div><dl></dl><p id="note"></p><small>← → Step &nbsp; / &nbsp; Space Play &nbsp; / &nbsp; Orange marks changed frames</small>
+<div id="rail"></div><dl></dl><div id="measurement"></div><p id="note" aria-live="polite"></p><small>← → Step &nbsp; / &nbsp; Space Play <span id="changes">&nbsp; / &nbsp; Orange marks changed frames</span></small>
 </main>
 <script>
 const initial=__REPORT__;
@@ -45,23 +58,32 @@ selectMode(0)
 $('#play').textContent='Play'
 let i=0,mode=data.single?4:0,timer
 $('#layer').hidden=!data.layer
-let boxes=false
-$('#boxes').hidden=!rows.some(r=>Array.isArray(r.sample?.hitboxes))
-$('#boxes').classList.remove('active')
-$('#boxes').setAttribute('aria-pressed','false')
+modes[0].textContent=data.single?'Frame':'Compare'
+modes[1].hidden=modes[2].hidden=!!data.single
+const effect=data.single&&data.verdict?.counts
+const hasBoxes=data.assets.some(a=>a[4])
+let boxes=!!data.single&&hasBoxes
+$('#boxes').hidden=!hasBoxes
+$('#boxes').classList.toggle('active',boxes)
+$('#boxes').setAttribute('aria-pressed',String(boxes))
 $('#boxes').onclick=()=>{boxes=!boxes;$('#boxes').classList.toggle('active',boxes);$('#boxes').setAttribute('aria-pressed',String(boxes));go(i)}
-$('nav').hidden=!!data.single
+$('nav').hidden=!!data.single&&!data.layer
 $('#jump').hidden=!!data.single
+$('#changes').hidden=!!data.single
 const miss=rows.findIndex(r=>data.verdict?.failures?.some(v=>v.frame===r.frame))
 $('#miss').hidden=miss<0
 $('#miss').onclick=()=>go(miss)
 function make(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
 $('h1').textContent=data.title
-$('#info').textContent=n+(n===1?' frame   ·   ':' frames   ·   ')+data.size.join(' × ')+' px   ·   '+rows.filter(r=>r.changed).length+' changed   ·   '+data.alignment+(data.gaps.length?'   ·   Nonconsecutive frames':'')
+$('#info').textContent=n+(n===1?' frame   ·   ':' frames   ·   ')+data.size.join(' × ')+' px   ·   '+(data.single?'':rows.filter(r=>r.changed).length+' changed   ·   ')+data.alignment+(data.gaps.length?'   ·   Nonconsecutive frames':'')
+const grid=rows[0].sample?.grid_cm
+if(grid&&rows.every(r=>r.sample?.grid_cm===grid))$('#info').textContent+='   ·   1 square = '+grid+' cm'
 $('#seek').max=n-1
 const thumbs=rows.map((r,j)=>{
  const b=make('button'),im=make('img');im.src=data.assets[j][1];im.alt=''
- b.append(im,make('span','F '+r.frame));if(r.changed)b.className='changed'
+ b.append(im,make('span','F '+r.frame))
+ if(r.changed)b.classList.add('changed')
+ if(r.sample?.hit)b.classList.add('attacking')
  b.onclick=()=>go(j);$('#rail').append(b);return b
 })
 function go(j){
@@ -70,35 +92,43 @@ function go(j){
  const rail=$('#rail'),t=thumbs[i]
  if(t.offsetLeft<rail.offsetLeft+rail.scrollLeft||t.offsetLeft+t.offsetWidth>rail.offsetLeft+rail.scrollLeft+rail.clientWidth)rail.scrollLeft=t.offsetLeft-rail.offsetLeft-rail.clientWidth/2
  const r=rows[i];$('#seek').value=i;$('#seek').setAttribute('aria-valuetext','Frame '+r.frame);$('output').textContent='F '+String(r.frame).padStart(3,'0')
+ $('#boxes').hidden=!hasBoxes||mode===2||mode===3
  $('#views').replaceChildren()
  for(const k of [[0,1,2],[0],[2],[3],[1]][mode]){
- const fig=make('figure'),cap=make('figcaption',mode===4?'Isolated effect':mode===1?'Overlay · 50%':['Reference','Candidate','Absolute difference','Isolated effect'][k]),stage=make('div')
+ const fig=make('figure'),cap=make('figcaption',mode===4?(effect?'Isolated effect':'Frame'):mode===1?'Overlay · 50%':['Reference','Candidate','Absolute difference','Isolated effect'][k]),stage=make('div')
  stage.className='stage';cap.append(make('small',k===2?r.changed+' px':'F '+r.frame))
  for(const a of mode===1?[0,1]:[k]){const im=make('img');im.alt=cap.textContent;im.src=data.assets[i][a];if(a!==k)im.className='over';stage.append(im)}
- if(boxes&&(k===1||mode===1)&&Array.isArray(r.sample?.hitboxes)){
- const ns='http://www.w3.org/2000/svg'
- const svg=document.createElementNS(ns,'svg')
- svg.setAttribute('viewBox','0 0 '+data.size.join(' '))
- svg.setAttribute('width','100%');svg.setAttribute('height','100%');svg.style.position='absolute';svg.style.inset=0
- for(const box of r.sample.hitboxes){
- if(!box||![box.x,box.y,box.radius].every(Number.isFinite)||box.radius<=0)continue
- const c=document.createElementNS(ns,'circle')
- for(const [key,v] of Object.entries({cx:box.x,cy:box.y,r:box.radius,stroke:'#ff6655',fill:'#ff553344','stroke-width':1.5}))c.setAttribute(key,v)
- svg.append(c)
- }
- stage.append(svg)
+ if(boxes&&(k===1||mode===1)&&data.assets[i][4]){
+ const layer=make("img");layer.alt="Hitboxes";layer.className="boxes";layer.src=data.assets[i][4];stage.append(layer)
  }
  fig.append(cap,stage);$('#views').append(fig)
  }
  $('dl').replaceChildren()
- for(const [key,value] of Object.entries({'Changed px':r.changed,'Bounds':r.bounds||'—',...(r.sample||{Samples:'Image only'})})){
- if(key==='hitboxes')continue;const el=make('div');el.append(make('dt',key.replaceAll('_',' ')),make('dd',typeof value==='object'?JSON.stringify(value):value));$('dl').append(el)
+ for(const [key,value] of Object.entries({...(data.single?{}:{'Changed px':r.changed,'Bounds':r.bounds||'—'}),...(r.sample||{Samples:'Image only'})})){
+ if(['hitboxes','hitbox_count','grid_cm','frame'].includes(key))continue
+ const measured=['position_error_cm','rotation_error_deg'].includes(key)&&typeof value==='number'
+ const el=make('div'),name=key.replaceAll('_',' '),dd=make('dd',measured?value.toFixed(5):typeof value==='object'?JSON.stringify(value):value)
+ if(measured)dd.title=String(value)
+ if(key==='window'&&r.sample.hit)dd.className='attacking'
+ el.append(make('dt',name[0].toUpperCase()+name.slice(1)),dd);$('dl').append(el)
+ }
+ const details=$('#measurement')
+ details.replaceChildren()
+ if(boxes&&!$('#boxes').hidden&&r.sample?.hitboxes?.some(b=>b?.radius_cm!=null)){
+ const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody()
+ for(const title of ['Hitbox','Response','X (cm)','Z (cm)','Radius (cm)'])head.append(make('th',title))
+ for(const b of r.sample.hitboxes){
+ const row=body.insertRow(),response=[b.hit_response,b.special_effect,b.projectile_interaction].filter(v=>v&&v!=='NONE'&&v!=='DEFAULT').join(' / ').replaceAll('_',' ').toLowerCase()
+ for(const v of [b.name,response,b.x_cm,b.z_cm,b.radius_cm])row.insertCell().textContent=v
+ }
+ details.append(table)
  }
  const fail=data.verdict?.failures?.find(v=>v.frame===r.frame)
- $('#note').textContent=fail?fail.field+' expected '+fail.expected+', observed '+fail.observed:data.verdict?(data.single?'Visibility · ':data.verdict.mode==='live'?'Live capture · ':'Recorded case · ')+data.verdict.status:''
+ $('#note').classList.toggle('failure',!!fail)
+ $('#note').textContent=fail?fail.field+' expected '+fail.expected+', observed '+fail.observed:data.verdict?(effect?'Visibility · ':data.verdict.mode==='live'?'Live capture · ':data.verdict.mode==='pose'?'Asset preview · ':'Recorded case · ')+data.verdict.status:''
  if(!fail&&data.verdict?.reason)$('#note').textContent+=' · '+data.verdict.reason
 }
-modes.forEach((b,j)=>b.onclick=()=>{selectMode(j);mode=j;go(i)})
+modes.forEach((b,j)=>b.onclick=()=>{selectMode(j);mode=data.single&&j===0?4:j;go(i)})
 $('#seek').oninput=e=>go(+e.target.value)
 $('#prev').onclick=()=>go(i-1);$('#next').onclick=()=>go(i+1)
 $('#jump').disabled=data.first_change===null;$('#jump').onclick=()=>go(rows.findIndex(r=>r.changed))
@@ -109,7 +139,11 @@ onkeydown=e=>{
  if(e.key===' '){e.preventDefault();if(!e.repeat)play()}
  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}
 }
-go(miss>=0?miss:Math.max(0,rows.findIndex(r=>r.changed)))
+let start=rows.findIndex(r=>data.single?r.sample?.hit===true:r.changed)
+if(data.single&&start<0&&rows.every(r=>typeof r.sample?.position_error_cm==='number')){
+ start=rows.reduce((best,r,j)=>r.sample.position_error_cm>rows[best].sample.position_error_cm?j:best,0)
+}
+go(miss>=0?miss:Math.max(0,start))
 $('#load').onclick=()=>{if(timer)play();$('dialog').showModal()}
 }
 show(initial)
@@ -140,6 +174,7 @@ async function pixels(file){
 }
 el('apply').onclick=async()=>{
  el('apply').disabled=true
+ el('error').className=''
  try{
  const a=selection('a'),b=selection('b')
  if(a.size!==b.size||[...a.keys()].some(f=>!b.has(f)))throw Error('Choose matching frame numbers on both sides.')
@@ -168,7 +203,7 @@ el('apply').onclick=async()=>{
  show({title:'Your comparison',assets,frames,size,gaps,first_change:frames.find(r=>r.changed)?.frame??null,alignment:'Browser pixels'})
  el('error').textContent='These files stay in this tab. Reload to reset.'
  dialog.close()
- }catch(e){el('error').textContent=e.message||'Could not read a PNG.'}
+ }catch(e){el('error').className='failure';el('error').textContent=e.message||'Could not read a PNG.'}
  finally{el('apply').disabled=false}
 }
 </script></html>

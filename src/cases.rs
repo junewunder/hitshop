@@ -14,6 +14,10 @@ const FIELDS: &[&str] = &[
     "attack",
     "window",
     "hit",
+    "hitbox_count",
+    "reach_cm",
+    "position_error_cm",
+    "rotation_error_deg",
     "grounded",
     "x",
     "z",
@@ -27,6 +31,10 @@ const FIELDS: &[&str] = &[
     "clip",
     "clip_frame",
     "pose",
+    "mesh_turn",
+    "item_held",
+    "item_forward",
+    "item_up",
     "sim_tick",
     "alpha",
     "capture",
@@ -157,8 +165,12 @@ impl Case {
                         .or_else(|| key.strip_prefix("p3."))
                         .unwrap_or(key);
                     ensure!(FIELDS.contains(&field), "unknown field {key}");
+                    let alternatives = matches!(field, "state" | "attack")
+                        && val.as_array().is_some_and(|names| {
+                            !names.is_empty() && names.iter().all(Value::is_string)
+                        });
                     ensure!(
-                        val.is_boolean() || val.is_string() || val.is_number(),
+                        val.is_boolean() || val.is_string() || val.is_number() || alternatives,
                         "invalid value for {key}"
                     );
                 }
@@ -174,7 +186,7 @@ impl Case {
             .with_context(|| path.display().to_string())
     }
 
-    fn from_bytes(bytes: &[u8]) -> Result<Self> {
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
         let doc: toml::Value = toml::from_str(std::str::from_utf8(bytes)?)?;
         let raw = serde_json::to_value(doc)?;
         // TOML has no null. A null here is a non-finite float converted by serde_json.
@@ -240,6 +252,9 @@ fn has_null(v: &Value) -> bool {
 }
 
 fn matches_value(expected: &Value, observed: &Value, tolerance: f64) -> bool {
+    if let Some(names) = expected.as_array() {
+        return names.contains(observed);
+    }
     match (expected.as_f64(), observed.as_f64()) {
         (Some(a), Some(b)) => {
             if let (Some(i), Some(j)) = (expected.as_i64(), observed.as_i64()) {

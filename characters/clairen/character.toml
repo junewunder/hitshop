@@ -1,0 +1,17 @@
+id = "clairen"
+mod = "3520423817"
+articles = ["ART_ClaLua_FspecialX", "ART_ClaLua_GroundPlasma", "ART_ClaLua_PlasmaField", "ART_ClaLua_QuickSlash"]
+clips = 2
+
+[attacks.ATT_ClaLua_Ftilt]
+route = ["Startup", "Active", "Recovery"]
+frames = 44
+last_frame = { grounded_animation = 43 }
+
+[poses.ftilt]
+attack = "/Game/ModContent/3520423817/UnrealAssets/Attacks/ATT_ClaLua_Ftilt"
+mesh = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/SK_ClaLua_Default"
+layer_mesh = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/SK_ClaLua_DefaultSwipe"
+layer_animation = "/Game/ModContent/3520423817/UnrealAssets/Skins/Default/Swipe/Animation/AN_ClaLua_Swipe_FTilt"
+width_cm = 560
+center_cm = [75, 110]

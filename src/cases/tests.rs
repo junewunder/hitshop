@@ -24,6 +24,30 @@ fn boolean_is_not_a_number() {
 }
 
 #[test]
+fn named_state_and_attack_alternatives_keep_observations_exact() {
+    let case = Case::parse(json!({"frames":2,
+        "expect":[{"frame":1,"state":["Crouch","Stand"],"p2.attack":["Grab","Jab"]}]
+    }))
+    .unwrap();
+    let mut trace = [
+        json!({"frame":1,"state":"Crouch","p2.attack":"Grab"}),
+        json!({"frame":2,"state":"Stand","p2.attack":"Jab"}),
+    ];
+    assert_eq!(case.judge(&trace).unwrap()["status"], "pass");
+    trace[1]["state"] = json!("Dash");
+    let miss = case.judge(&trace).unwrap();
+    assert_eq!(miss["failures"][0]["expected"], json!(["Crouch", "Stand"]));
+    assert_eq!(miss["failures"][0]["observed"], "Dash");
+    for (key, invalid) in [
+        ("state", json!([])),
+        ("attack", json!(["Grab", 0])),
+        ("x", json!(["1", "2"])),
+    ] {
+        assert!(Case::parse(json!({"frames":1,"at":[{"frame":1,key:invalid}]})).is_err());
+    }
+}
+
+#[test]
 fn missing_sample_blocks_even_with_other_failures() {
     let result = case().judge(&[json!({"frame":1,"hit":false})]).unwrap();
     assert_eq!(result["status"], "blocked");

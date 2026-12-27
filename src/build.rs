@@ -19,7 +19,13 @@ use crate::host::{self, Config, Editor};
 use crate::workspace::{Hashes, Workspace};
 
 const BRIDGE: &str = include_str!("../bridges/rig.py");
-const PRODUCTS: &[&str] = &["mesh.fbx", "clip.fbx", "rig.json", "preview.png"];
+const PRODUCTS: &[&str] = &[
+    "mesh.fbx",
+    "clip.fbx",
+    "rig.json",
+    "preview.png",
+    "trace.json",
+];
 
 fn position_limit() -> f64 {
     0.1

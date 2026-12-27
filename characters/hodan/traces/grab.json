@@ -1,0 +1,338 @@
+[
+  {
+    "frame": 1,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 0,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 2,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 0,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 3,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 1,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 4,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 2,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 5,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 3,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 6,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 3,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 7,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 4,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 8,
+    "window": "Startup",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 5,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 9,
+    "window": "Active",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": true,
+    "hitbox_count": 1,
+    "hitboxes": [
+      {
+        "name": "Hit",
+        "x": 242.29,
+        "y": 205.71,
+        "hit_response": "GRAB",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 60.0,
+        "z_cm": 60.0,
+        "radius_cm": 70.0,
+        "radius": 64.0
+      }
+    ],
+    "reach_cm": 130.0
+  },
+  {
+    "frame": 10,
+    "window": "Active",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": true,
+    "hitbox_count": 1,
+    "hitboxes": [
+      {
+        "name": "Hit",
+        "x": 242.29,
+        "y": 205.71,
+        "hit_response": "GRAB",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 60.0,
+        "z_cm": 60.0,
+        "radius_cm": 70.0,
+        "radius": 64.0
+      }
+    ],
+    "reach_cm": 130.0
+  },
+  {
+    "frame": 11,
+    "window": "Active",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": true,
+    "hitbox_count": 1,
+    "hitboxes": [
+      {
+        "name": "Hit",
+        "x": 242.29,
+        "y": 205.71,
+        "hit_response": "GRAB",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 60.0,
+        "z_cm": 60.0,
+        "radius_cm": 70.0,
+        "radius": 64.0
+      }
+    ],
+    "reach_cm": 130.0
+  },
+  {
+    "frame": 12,
+    "window": "Active",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": true,
+    "hitbox_count": 1,
+    "hitboxes": [
+      {
+        "name": "Hit",
+        "x": 242.29,
+        "y": 205.71,
+        "hit_response": "GRAB",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 60.0,
+        "z_cm": 60.0,
+        "radius_cm": 70.0,
+        "radius": 64.0
+      }
+    ],
+    "reach_cm": 130.0
+  },
+  {
+    "frame": 13,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 14,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 15,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 16,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 17,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 18,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 19,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 20,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 21,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 22,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 23,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 24,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 25,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 26,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 27,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 28,
+    "window": "Recovery",
+    "clip": "PFB_Hodan2_grab",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  }
+]

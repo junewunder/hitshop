@@ -130,6 +130,10 @@ pub fn isolate(ws: &Workspace, path: &Path) -> Result<Value> {
     let (name, path) = Target::Effect.resolve(&ws.root, path)?;
     let action = stem(&path)?;
     let rule: Effect = read(&path)?;
+    ensure!(
+        rule.host.get("kind").is_none(),
+        "kind is reserved for editor requests"
+    );
     let (first, last) = rule.range()?;
     let field = |key: &str| {
         rule.host
@@ -161,6 +165,10 @@ pub fn isolate(ws: &Workspace, path: &Path) -> Result<Value> {
     finish_effect(&ws.root, &folder, &name, action, &rule)
 }
 
+pub fn gamma(value: f32) -> u8 {
+    (255. * f64::from(value).clamp(0., 1.).powf(1. / 2.2)).round_ties_even() as u8
+}
+
 fn decode_pixels(folder: &Path) -> Result<()> {
     let images = folder.join("images");
     fs::create_dir_all(&images)?;
@@ -179,11 +187,7 @@ fn decode_pixels(folder: &Path) -> Result<()> {
                 raw.as_chunks::<4>()
                     .0
                     .iter()
-                    .map(|c| {
-                        let value = f32::from_le_bytes(*c);
-                        (255. * f64::from(value).clamp(0., 1.).powf(1. / 2.2)).round_ties_even()
-                            as u8
-                    })
+                    .map(|c| gamma(f32::from_le_bytes(*c)))
                     .collect()
             }
             _ => continue,
@@ -260,7 +264,9 @@ pub fn finish(ws: &Workspace, dir: &Path) -> Result<Value> {
     let (name, action) = (slug(parts[1])?, slug(parts[2])?);
     host::check_error(&folder)?;
     let request: Value = read_json(&folder.join("request.json"))?;
-    if request.get("case").is_some() {
+    if request["kind"] == "pose" {
+        crate::pose::finish(ws, &folder, name, action, &request)
+    } else if request.get("case").is_some() {
         ensure!(
             request["character"] == name && request["move"] == action,
             "request does not match run folder"

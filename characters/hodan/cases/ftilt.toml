@@ -1,0 +1,40 @@
+title = "2D Hodan / Forward tilt"
+rationale = "Ten sprites span 31 attack frames. Check the change in reach on the second active sprite and the start of recovery."
+frames = 31
+
+[[input]]
+frame = 1
+buttons = ["attack"]
+stick = [0.5, 0.0]
+
+[[expect]]
+frame = 1
+window = "W1"
+hit = false
+
+[[expect]]
+frame = 18
+window = "W2"
+hit = true
+hitbox_count = 2
+clip_frame = 6
+
+[[expect]]
+frame = 19
+window = "W2"
+hit = true
+hitbox_count = 3
+clip_frame = 7
+
+[[expect]]
+frame = 20
+window = "W3"
+hit = false
+
+[[at]]
+frame = 19
+reach_cm = 338.75
+
+[[at]]
+frame = 31
+clip_frame = 9

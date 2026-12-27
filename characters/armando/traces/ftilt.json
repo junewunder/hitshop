@@ -1,0 +1,292 @@
+[
+  {
+    "frame": 1,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 0,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 2,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 1,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 3,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 2,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 4,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 3,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 5,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 4,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 6,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 5,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 7,
+    "window": "Startup",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 8,
+    "window": "Active",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Tail 1",
+        "x": 226.43,
+        "y": 187.85,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 42.66,
+        "z_cm": 79.54,
+        "radius_cm": 56.0,
+        "radius": 51.2
+      },
+      {
+        "name": "Tail 2",
+        "x": 298.35,
+        "y": 176.62,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 121.32,
+        "z_cm": 91.83,
+        "radius_cm": 56.0,
+        "radius": 51.2
+      },
+      {
+        "name": "Tail 3",
+        "x": 341.46,
+        "y": 159.81,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 168.47,
+        "z_cm": 110.21,
+        "radius_cm": 56.0,
+        "radius": 51.2
+      }
+    ],
+    "reach_cm": 224.47
+  },
+  {
+    "frame": 9,
+    "window": "Active",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Tail 1",
+        "x": 221.05,
+        "y": 187.64,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 36.77,
+        "z_cm": 79.77,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 226.43,
+          "y": 187.85,
+          "x_cm": 42.66,
+          "z_cm": 79.54
+        }
+      },
+      {
+        "name": "Tail 2",
+        "x": 289.8,
+        "y": 179.37,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 111.96,
+        "z_cm": 88.82,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 298.35,
+          "y": 176.62,
+          "x_cm": 121.32,
+          "z_cm": 91.83
+        }
+      },
+      {
+        "name": "Tail 3",
+        "x": 338.91,
+        "y": 165.92,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 165.69,
+        "z_cm": 103.53,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 341.46,
+          "y": 159.81,
+          "x_cm": 168.47,
+          "z_cm": 110.21
+        }
+      }
+    ],
+    "reach_cm": 224.47
+  },
+  {
+    "frame": 10,
+    "window": "Active",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 9,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Tail 1",
+        "x": 209.05,
+        "y": 187.49,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 23.65,
+        "z_cm": 79.93,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 221.05,
+          "y": 187.64,
+          "x_cm": 36.77,
+          "z_cm": 79.77
+        }
+      },
+      {
+        "name": "Tail 2",
+        "x": 261.68,
+        "y": 180.41,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 81.21,
+        "z_cm": 87.68,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 289.8,
+          "y": 179.37,
+          "x_cm": 111.96,
+          "z_cm": 88.82
+        }
+      },
+      {
+        "name": "Tail 3",
+        "x": 312.02,
+        "y": 170.98,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 136.27,
+        "z_cm": 97.99,
+        "radius_cm": 56.0,
+        "radius": 51.2,
+        "from": {
+          "x": 338.91,
+          "y": 165.92,
+          "x_cm": 165.69,
+          "z_cm": 103.53
+        }
+      }
+    ],
+    "reach_cm": 221.69
+  },
+  {
+    "frame": 11,
+    "window": "Recovery",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 10,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 12,
+    "window": "Recovery",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 11,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 13,
+    "window": "Recovery",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 12,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  },
+  {
+    "frame": 14,
+    "window": "Recovery",
+    "clip": "AN_Arm_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 13,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": []
+  }
+]

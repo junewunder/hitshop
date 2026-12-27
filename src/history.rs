@@ -84,6 +84,15 @@ fn weakened(old: &Value, new: &Value) -> Result<Vec<String>> {
                 if field != "note" && field != "tol" && b.get(field).is_none() {
                     reasons.push(format!("removed {field} at {}", a["frame"]));
                 }
+                if let Some(choices) = b[field].as_array()
+                    && choices.iter().any(|choice| {
+                        a[field]
+                            .as_array()
+                            .map_or(&a[field] != choice, |old| !old.contains(choice))
+                    })
+                {
+                    reasons.push(format!("added {field} alternative at {}", b["frame"]));
+                }
             }
         }
     }
@@ -147,9 +156,16 @@ pub fn changes(root: &Path, base: &str) -> Result<Value> {
             let new = read(&current)?;
             json!({"path":path,"change":if exists {"case edited"} else {"case added"},"review":weakened(&old,&new)?})
         } else {
-            let evidence = ["/references/", "/captures/", "/traces/", "/effects/"]
-                .iter()
-                .any(|s| path.contains(s));
+            let evidence = [
+                "/references/",
+                "/captures/",
+                "/traces/",
+                "/effects/",
+                "/layers/",
+                "/readbacks/",
+            ]
+            .iter()
+            .any(|s| path.contains(s));
             json!({"path":path,"change":if evidence{"evidence"}else{"source"}})
         };
         changes.push(row);

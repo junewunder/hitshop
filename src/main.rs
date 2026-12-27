@@ -8,6 +8,7 @@ mod files;
 mod history;
 mod host;
 mod images;
+mod pose;
 mod quality;
 mod runtime;
 mod tas;

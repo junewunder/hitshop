@@ -1,0 +1,27 @@
+{
+  "ATT_Arm_Ftilt": {
+    "clips": {
+      "grounded_animation": {
+        "frames": 37,
+        "seconds": 0.6166666746139526
+      }
+    },
+    "windows": [
+      {
+        "key": "Startup",
+        "length": 7,
+        "cancels": []
+      },
+      {
+        "key": "Active",
+        "length": 3,
+        "cancels": []
+      },
+      {
+        "key": "Recovery",
+        "length": 28,
+        "cancels": []
+      }
+    ]
+  }
+}

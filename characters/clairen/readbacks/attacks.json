@@ -1,0 +1,27 @@
+{
+  "ATT_ClaLua_Ftilt": {
+    "clips": {
+      "grounded_animation": {
+        "frames": 43,
+        "seconds": 0.7166666388511658
+      }
+    },
+    "windows": [
+      {
+        "key": "Startup",
+        "length": 7,
+        "cancels": []
+      },
+      {
+        "key": "Active",
+        "length": 4,
+        "cancels": []
+      },
+      {
+        "key": "Recovery",
+        "length": 33,
+        "cancels": []
+      }
+    ]
+  }
+}

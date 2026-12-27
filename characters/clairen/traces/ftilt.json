@@ -1,0 +1,400 @@
+[
+  {
+    "frame": 1,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 0,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 2,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 1,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 3,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 2,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 4,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 3,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 5,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 4,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 6,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 5,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 7,
+    "window": "Startup",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 6,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": false,
+    "lit_pixels": 0
+  },
+  {
+    "frame": 8,
+    "window": "Active",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 7,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Sour Sword",
+        "x": 291.51,
+        "y": 211.2,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 113.84,
+        "z_cm": 54.0,
+        "radius_cm": 50.0,
+        "radius": 45.71
+      },
+      {
+        "name": "Sour Body",
+        "x": 258.72,
+        "y": 190.59,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 77.98,
+        "z_cm": 76.54,
+        "radius_cm": 50.0,
+        "radius": 45.71
+      },
+      {
+        "name": "Tipper",
+        "x": 263.34,
+        "y": 235.59,
+        "hit_response": "HIT",
+        "special_effect": "TIPPER_STUN",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 83.03,
+        "z_cm": 27.32,
+        "radius_cm": 50.0,
+        "radius": 45.71
+      }
+    ],
+    "reach_cm": 163.84,
+    "visible": true,
+    "lit_pixels": 2686
+  },
+  {
+    "frame": 9,
+    "window": "Active",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 8,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Sour Sword",
+        "x": 360.62,
+        "y": 171.68,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 189.43,
+        "z_cm": 97.22,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 291.51,
+          "y": 211.2,
+          "x_cm": 113.84,
+          "z_cm": 54.0
+        }
+      },
+      {
+        "name": "Sour Body",
+        "x": 271.85,
+        "y": 187.86,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 92.34,
+        "z_cm": 79.53,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 258.72,
+          "y": 190.59,
+          "x_cm": 77.98,
+          "z_cm": 76.54
+        }
+      },
+      {
+        "name": "Tipper",
+        "x": 423.24,
+        "y": 175.06,
+        "hit_response": "HIT",
+        "special_effect": "TIPPER_STUN",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 257.92,
+        "z_cm": 93.53,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 263.34,
+          "y": 235.59,
+          "x_cm": 83.03,
+          "z_cm": 27.32
+        }
+      }
+    ],
+    "reach_cm": 307.92,
+    "visible": true,
+    "lit_pixels": 9681
+  },
+  {
+    "frame": 10,
+    "window": "Active",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 9,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Sour Sword",
+        "x": 327.12,
+        "y": 137.56,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 152.79,
+        "z_cm": 134.54,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 360.62,
+          "y": 171.68,
+          "x_cm": 189.43,
+          "z_cm": 97.22
+        }
+      },
+      {
+        "name": "Sour Body",
+        "x": 264.3,
+        "y": 183.9,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 84.08,
+        "z_cm": 83.85,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 271.85,
+          "y": 187.86,
+          "x_cm": 92.34,
+          "z_cm": 79.53
+        }
+      },
+      {
+        "name": "Tipper",
+        "x": 385.79,
+        "y": 113.8,
+        "hit_response": "HIT",
+        "special_effect": "TIPPER_STUN",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 216.96,
+        "z_cm": 160.53,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 423.24,
+          "y": 175.06,
+          "x_cm": 257.92,
+          "z_cm": 93.53
+        }
+      }
+    ],
+    "reach_cm": 307.92,
+    "visible": true,
+    "lit_pixels": 16001
+  },
+  {
+    "frame": 11,
+    "window": "Active",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 10,
+    "hit": true,
+    "hitbox_count": 3,
+    "hitboxes": [
+      {
+        "name": "Sour Sword",
+        "x": 293.5,
+        "y": 126.95,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 116.01,
+        "z_cm": 146.15,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 327.12,
+          "y": 137.56,
+          "x_cm": 152.79,
+          "z_cm": 134.54
+        }
+      },
+      {
+        "name": "Sour Body",
+        "x": 258.88,
+        "y": 182.07,
+        "hit_response": "HIT",
+        "special_effect": "NONE",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 78.15,
+        "z_cm": 85.86,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 264.3,
+          "y": 183.9,
+          "x_cm": 84.08,
+          "z_cm": 83.85
+        }
+      },
+      {
+        "name": "Tipper",
+        "x": 338.43,
+        "y": 90.48,
+        "hit_response": "HIT",
+        "special_effect": "TIPPER_STUN",
+        "projectile_interaction": "DEFAULT",
+        "x_cm": 165.16,
+        "z_cm": 186.04,
+        "radius_cm": 50.0,
+        "radius": 45.71,
+        "from": {
+          "x": 385.79,
+          "y": 113.8,
+          "x_cm": 216.96,
+          "z_cm": 160.53
+        }
+      }
+    ],
+    "reach_cm": 266.96,
+    "visible": true,
+    "lit_pixels": 19450
+  },
+  {
+    "frame": 12,
+    "window": "Recovery",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 11,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": true,
+    "lit_pixels": 19014
+  },
+  {
+    "frame": 13,
+    "window": "Recovery",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 12,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": true,
+    "lit_pixels": 13587
+  },
+  {
+    "frame": 14,
+    "window": "Recovery",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 13,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": true,
+    "lit_pixels": 7733
+  },
+  {
+    "frame": 15,
+    "window": "Recovery",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 14,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": true,
+    "lit_pixels": 3225
+  },
+  {
+    "frame": 16,
+    "window": "Recovery",
+    "clip": "AN_ClaLua_FTilt",
+    "grid_cm": 100,
+    "clip_frame": 15,
+    "hit": false,
+    "hitbox_count": 0,
+    "hitboxes": [],
+    "visible": true,
+    "lit_pixels": 891
+  }
+]

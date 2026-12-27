@@ -1,0 +1,39 @@
+title = "Lua Clairen / Forward tilt"
+rationale = "Check the first 16 frames. The swipe should start with the hitboxes and stay visible into recovery."
+frames = 16
+
+[[input]]
+frame = 1
+buttons = ["attack"]
+stick = [0.5, 0.0]
+
+[[expect]]
+frame = 1
+window = "Startup"
+hit = false
+visible = false
+
+[[expect]]
+frame = 8
+window = "Active"
+hit = true
+hitbox_count = 3
+visible = true
+
+[[expect]]
+frame = 12
+window = "Recovery"
+hit = false
+
+[[at]]
+frame = 8
+clip_frame = 7
+
+[[at]]
+frame = 9
+reach_cm = 307.92
+tol = 0.5
+
+[[at]]
+frame = 12
+visible = true

@@ -1,0 +1,26 @@
+id = "hodan"
+mod = "3752556104"
+articles = ["AD_Hodan2_Afterimage", "AD_Hodan2_SteamParticle", "AD_Hodan2_Sweatwhirl", "AD_Hodan2_Vapour"]
+clips = 2
+
+[attacks.ATT_Hod_Ftilt]
+route = ["W1", "W2", "W3"]
+frames = 31
+
+[poses.ftilt]
+attack = "/Game/ModContent/3752556104/UnrealAssets/Attacks/ATT_Hod_Ftilt"
+flipbook = "/Game/ModContent/3752556104/UnrealAssets/Flipbooks/PFB_Hodan2_ftilt"
+scale = 2.5
+width_cm = 560
+center_cm = [75, 110]
+
+[attacks.ATT_Hod_Grab]
+route = ["Startup", "Active", "Recovery"]
+frames = 28
+
+[poses.grab]
+attack = "/Game/ModContent/3752556104/UnrealAssets/Attacks/ATT_Hod_Grab"
+flipbook = "/Game/ModContent/3752556104/UnrealAssets/Flipbooks/PFB_Hodan2_grab"
+scale = 2.5
+width_cm = 560
+center_cm = [75, 110]

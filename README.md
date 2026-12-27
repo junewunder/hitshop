@@ -9,10 +9,11 @@ Install [Rust and Cargo](https://rustup.rs/) and Git. From a terminal, run
 ```sh
 git clone https://github.com/junewunder/hitshop.git
 cd hitshop
-cargo run --locked -- new spring
+cargo run --locked -- test --jobs 2
+cargo run --locked -- demo --open
 ```
 
-Add a [case and recorded trace](docs/cases.md) to your project, then run `cargo run --locked -- test spring`.
+The four Workshop cases use saved recordings. The demo delays a copy of Lua Clairen’s forward tilt by one frame.
 
 ## Use it with your project
 

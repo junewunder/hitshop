@@ -11,6 +11,7 @@ use support::Fork;
 
 fn checkout() -> Fork {
     let fork = Fork::new();
+    fork.copy("characters/clairen", "characters/clairen");
     fork.copy("tests/diagnostics/out", "out");
     fork.git(&["init", "-b", "main"]);
     fork.write(".gitignore", ".wf/\nout/\n");
@@ -30,6 +31,7 @@ fn the_factory_declares_its_commands_checks_jobs_and_tools() {
         "cases",
         "roster",
         "regression",
+        "inspector",
         "lint",
         "format",
     ] {
@@ -38,7 +40,9 @@ fn the_factory_declares_its_commands_checks_jobs_and_tools() {
         assert!(!cmd.contains("python") && !cmd.contains("uv run") && !cmd.contains("just "));
     }
     let jobs = info["jobs"].as_array().unwrap();
-    for job in ["export", "strip", "capture", "isolate", "drill", "sweep"] {
+    for job in [
+        "export", "strip", "capture", "pose", "isolate", "drill", "sweep",
+    ] {
         let row = jobs.iter().find(|j| j["job"] == job).unwrap();
         assert_eq!(row["target"].is_string(), !matches!(job, "drill" | "sweep"));
         assert!(row["command"].as_str().unwrap().contains("hitshop "));
@@ -172,6 +176,12 @@ fn mcp_serves_native_examples_and_refuses_outside_paths() {
         false,
     );
     assert!(sample.contains("\"hit\": true"));
+    let sample = server.call(
+        "frame_sample",
+        json!({"character":"clairen","move":"ftilt","frame":9}),
+        false,
+    );
+    assert!(sample.contains("TIPPER_STUN") && sample.contains("307.92"));
     assert!(
         server
             .call(
@@ -287,10 +297,9 @@ fn supervised_operator_check_and_targeted_job_produce_real_evidence() {
     );
     assert!(fork.path("out/test").is_dir());
     let mut server = Server::start(&fork);
-    fork.frames();
     let started = server.call(
         "start_job",
-        json!({"name":"strip","target":"characters/alpha/cases/jab.toml"}),
+        json!({"name":"strip","target":"characters/clairen/cases/ftilt.toml"}),
         false,
     );
     let jobs = fork.run(0, &["job", "list"]);
@@ -300,21 +309,22 @@ fn supervised_operator_check_and_targeted_job_produce_real_evidence() {
         .iter()
         .find(|j| {
             j["spec"]["command"][1] == "sheet"
-                && j["spec"]["command"][2] == "characters/alpha/cases/jab.toml"
+                && j["spec"]["command"][2] == "characters/clairen/cases/ftilt.toml"
         })
         .unwrap_or_else(|| panic!("{started} {jobs}"))["id"]
         .clone();
     let ended = server.call("job", json!({"id":id,"wait_seconds":60}), false);
     assert!(ended.contains("index.html"), "{ended}");
-    let run = std::fs::read_dir(fork.path("out/alpha/jab"))
+    let run = std::fs::read_dir(fork.path("out/clairen/ftilt"))
         .unwrap()
         .next()
         .unwrap()
         .unwrap()
         .path();
     assert!(run.join("index.html").is_file());
-    assert_eq!(
-        fork.json(run.join("report.json").to_str().unwrap())["verdict"]["status"],
-        "pass"
-    );
+    let report = fork.json(run.join("report.json").to_str().unwrap());
+    assert_eq!(report["verdict"]["status"], "pass");
+    assert_eq!(report["single"], true);
+    assert_eq!(report["layer"], true);
+    assert_eq!(report["frames"][8]["sample"]["reach_cm"], 307.92);
 }

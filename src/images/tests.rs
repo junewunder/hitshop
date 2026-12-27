@@ -1,5 +1,5 @@
 use super::*;
-use crate::{cases::Case, runtime::finish_effect};
+use crate::{cases::Case, demo, runtime::finish_effect};
 use tempfile::TempDir;
 
 struct Scene {
@@ -177,6 +177,50 @@ fn sheets_paginate_in_numeric_order() {
     assert_eq!(
         image::image_dimensions(s.out.join("strip-002.png")).unwrap(),
         (960, 170)
+    );
+}
+
+#[test]
+fn delayed_swipe_fails_the_onset_check() {
+    let s = Scene::new();
+    demo::demo(&s.out).unwrap();
+    let rule = serde_json::from_value(json!({"frames":[8,9],"mode":"onset"})).unwrap();
+    let fx = visibility(&s.out.join("isolated"), &rule).unwrap();
+    assert_eq!(fx["first"], 9);
+    assert_eq!(fx["status"], "fail");
+}
+
+#[test]
+fn standalone_delays_the_pose_boxes_and_swipe_together() {
+    let s = Scene::new();
+    let report = demo::demo(&s.out).unwrap();
+    assert_eq!(report["first_change"], 2);
+    let first = &report["verdict"]["failures"][0];
+    assert_eq!(first["frame"], 8);
+    assert_eq!(first["field"], "window");
+    assert_eq!(first["expected"], "Active");
+    assert_eq!(first["observed"], "Startup");
+    let rows = &report["frames"];
+    assert_eq!(rows[7]["sample"]["hit"], false);
+    assert_eq!(rows[7]["sample"]["visible"], false);
+    assert_eq!(rows[8]["sample"]["visible"], true);
+    assert_eq!(
+        rows[8]["sample"]["hitboxes"][2]["special_effect"],
+        "TIPPER_STUN"
+    );
+    assert_eq!(rows[8]["sample"]["hitboxes"][2]["radius"], 45.71);
+    assert!(rows[8]["sample"]["hitboxes"][2]["from"].is_null());
+    assert_eq!(rows[9]["sample"]["reach_cm"], 307.92);
+    assert_eq!(
+        rows[9]["sample"]["hitboxes"][2]["from"]["x"],
+        rows[8]["sample"]["hitboxes"][2]["x"]
+    );
+    assert_eq!(rows[9]["candidate"], rows[8]["reference"]);
+    assert_eq!(report["layer"], true);
+    let debug_page = fs::read(s.out.join("index.html")).unwrap();
+    assert!(
+        debug_page == include_bytes!("../../Hitshop.html").as_slice(),
+        "rerun hitshop standalone after changing the demo or viewer"
     );
 }
 
